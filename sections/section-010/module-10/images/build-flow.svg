@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 300" width="860" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">From build context to image</title>
+  <desc id="desc">The folder ~/bridge holds index.html and the Containerfile and is the build context. podman build starts from the base image nginx:1.30.8-alpine, copies index.html on top as a new layer and commits the result as the image localhost/bridge:1.0.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .blue { fill: #e6f0fb; stroke: #2b6cb0; }
+    .box, .ask, .ok, .drop, .blue { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .small { font-size: 12px; fill: #52606d; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <rect class="frame" x="30" y="30" width="250" height="160" rx="10"/>
+  <text x="155" y="54" text-anchor="middle" class="label">build context ~/bridge</text>
+  <rect class="box" x="55" y="70" width="200" height="44" rx="8"/><text x="155" y="97" text-anchor="middle" class="code">index.html</text>
+  <rect class="box" x="55" y="126" width="200" height="44" rx="8"/><text x="155" y="153" text-anchor="middle" class="code">Containerfile</text>
+  <rect class="ask" x="330" y="85" width="180" height="70" rx="8"/><text x="420" y="116" text-anchor="middle" class="code strong">podman build</text><text x="420" y="138" text-anchor="middle" class="small">-t bridge:1.0 .</text>
+  <path class="line" d="M280 110 H325" marker-end="url(#arrow)"/>
+  <rect class="blue" x="330" y="215" width="180" height="50" rx="8"/><text x="420" y="237" text-anchor="middle" class="small">base image (FROM)</text><text x="420" y="255" text-anchor="middle" class="code small">nginx:1.30.8-alpine</text>
+  <path class="line" d="M420 215 V160" marker-end="url(#arrow)"/>
+  <rect class="frame" x="560" y="40" width="270" height="200" rx="10"/>
+  <text x="695" y="64" text-anchor="middle" class="code strong">localhost/bridge:1.0</text>
+  <rect class="ok" x="585" y="80" width="220" height="50" rx="8"/><text x="695" y="102" text-anchor="middle" class="small">new layer (COPY)</text><text x="695" y="120" text-anchor="middle" class="code small">index.html</text>
+  <rect class="blue" x="585" y="142" width="220" height="80" rx="8"/><text x="695" y="178" text-anchor="middle" class="small">layers of the base image</text><text x="695" y="198" text-anchor="middle" class="code small">nginx:1.30.8-alpine</text>
+  <path class="okline" d="M510 120 H555" marker-end="url(#arrowok)"/>
+</svg>

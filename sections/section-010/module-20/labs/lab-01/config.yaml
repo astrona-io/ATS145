@@ -1,0 +1,60 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-145-lab-010-02-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  # Fedora Cloud 45 (SELinux enforcing). The bootstrap installs the pinned
+  # Podman packages from the frozen release repository. This image block is
+  # the same in every lab and playground of the course.
+  type: qemu
+  qemu:
+  - image:
+      type: url
+      source: https://dl.fedoraproject.org/pub/fedora/linux/releases/45/Cloud/x86_64/images/Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2
+      checksum: sha256:50bdc5e70f6a24f540932d15411c1c6ae9fcfa40fb990d876d83c5cc823b2ad0
+    arch: x86_64
+    cpus: 2
+    memoryMB: 4096
+    diskSizeGB: 20
+    display: false
+bootstrap:
+  init:
+  - name: seed-private-environment
+    type: file
+    source: vm/install.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: vm/verify-start.sh
+  - name: reference-result
+    type: file
+    source: vm/apply-solution.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: vm/wait-solved.sh
+validation:
+  scripts:
+  - name: bind-mount-readable
+    description: The container bridge-145 serves ~/site-145 on port 8145
+    type: file
+    source: vm/validate-bind-mount-readable.sh
+    points: 4
+  - name: private-label
+    description: ~/site-145 has the private SELinux label of bridge-145
+    type: file
+    source: vm/validate-private-label.sh
+    points: 3
+  - name: data-volume
+    description: The volume logbook-145 is mounted at /data in bridge-145
+    type: file
+    source: vm/validate-data-volume.sh
+    points: 3

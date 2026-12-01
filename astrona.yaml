@@ -1,0 +1,161 @@
+# Course manifest for ATS145 - Podman Fundamentals: Building Images And Keeping Data.
+#
+# One entry per module under `modules:`, in section order. A module lists its
+# landing page (course-000.md), its parts (course-0N0-*.md) and, right after
+# the part a lab practises, the lab's question.md, the `type: lab` entry and
+# the lab's solution.md. The summary page and the knowledge check come last.
+# The first module of the section opens with the section introduction.
+# The final domain quiz closes the course. Playgrounds are not listed: the
+# playground marker on the landing page shows them.
+#
+# Every `path:` is relative to this file.
+training:
+  id: ATS145
+  title: 'Podman Fundamentals: Building Images And Keeping Data'
+  description: Build your own image from a Containerfile and push it, keep data in volumes and bind mounts
+    on an SELinux host, and hand passwords to containers as secrets.
+modules:
+- id: module-intro
+  title: Introduction
+  description: Who the course is for, how to set up your machine and how the course is made.
+  content:
+  - type: reading
+    title: Introduction
+    path: sections/intro/00-introduction.md
+  - type: reading
+    title: Welcome To The Course
+    path: sections/intro/10-welcome.md
+  - type: reading
+    title: Get Your Machine Ready
+    path: sections/intro/20-get-your-machine-ready.md
+  - type: reading
+    title: How This Course Is Made
+    path: sections/intro/30-how-this-course-is-made.md
+- id: module-010-01
+  title: Building With A Containerfile
+  description: Write a Containerfile, build an image with podman build, tag it and push it to a registry.
+  content:
+  - type: reading
+    title: Building Images And Keeping Data
+    path: sections/section-010/00-introduction.md
+  - type: reading
+    title: Building With A Containerfile
+    path: sections/section-010/module-10/course-000.md
+  - type: reading
+    title: Write And Build A Containerfile
+    path: sections/section-010/module-10/course-010-write-and-build.md
+  - type: reading
+    title: Tag And Push An Image
+    path: sections/section-010/module-10/course-020-tag-and-push.md
+  - type: reading
+    title: Build And Push Your Own Web Image — Task
+    path: sections/section-010/module-10/labs/lab-01/question.md
+  - type: lab
+    title: Build And Push Your Own Web Image
+    path: sections/section-010/module-10/labs/lab-01
+    difficulty: beginner
+    estimated_duration: 15m
+    topic: podman-build
+    task_kind: build
+    learning_goals:
+    - Write a page and a Containerfile, build the image, tag it for a registry and push it.
+    tags:
+    - podman
+    - podman-build
+  - type: reading
+    title: Build And Push Your Own Web Image — Solution
+    path: sections/section-010/module-10/labs/lab-01/solution.md
+  - type: reading
+    title: Summary
+    path: sections/section-010/module-10/course-100-summary.md
+  - type: quiz
+    title: Building With A Containerfile Knowledge Check
+    path: sections/section-010/module-10/quiz.yaml
+    question_count: 7
+    pass_score: 70
+- id: module-010-02
+  title: Volumes And Bind Mounts
+  description: Keep data in named volumes, share host folders with bind mounts, and label them for SELinux
+    with :z and :Z.
+  content:
+  - type: reading
+    title: Volumes And Bind Mounts
+    path: sections/section-010/module-20/course-000.md
+  - type: reading
+    title: Named Volumes
+    path: sections/section-010/module-20/course-010-named-volumes.md
+  - type: reading
+    title: Bind Mounts And SELinux
+    path: sections/section-010/module-20/course-020-bind-mounts-and-selinux.md
+  - type: reading
+    title: Serve A Host Folder On An SELinux Host — Task
+    path: sections/section-010/module-20/labs/lab-01/question.md
+  - type: lab
+    title: Serve A Host Folder On An SELinux Host
+    path: sections/section-010/module-20/labs/lab-01
+    difficulty: intermediate
+    estimated_duration: 15m
+    topic: podman-volumes
+    task_kind: build
+    learning_goals:
+    - Fix a bind mount that SELinux blocks with a private label and add a named volume.
+    tags:
+    - podman
+    - podman-volumes
+  - type: reading
+    title: Serve A Host Folder On An SELinux Host — Solution
+    path: sections/section-010/module-20/labs/lab-01/solution.md
+  - type: reading
+    title: Summary
+    path: sections/section-010/module-20/course-100-summary.md
+  - type: quiz
+    title: Volumes And Bind Mounts Knowledge Check
+    path: sections/section-010/module-20/quiz.yaml
+    question_count: 7
+    pass_score: 70
+- id: module-010-03
+  title: Secrets
+  description: Store passwords as Podman secrets and hand them to containers as files instead of environment
+    variables.
+  content:
+  - type: reading
+    title: Secrets
+    path: sections/section-010/module-30/course-000.md
+  - type: reading
+    title: Create And Manage Secrets
+    path: sections/section-010/module-30/course-010-create-and-manage-secrets.md
+  - type: reading
+    title: Use A Secret In A Container
+    path: sections/section-010/module-30/course-020-use-a-secret.md
+  - type: reading
+    title: Give A Database Its Password As A Secret — Task
+    path: sections/section-010/module-30/labs/lab-01/question.md
+  - type: lab
+    title: Give A Database Its Password As A Secret
+    path: sections/section-010/module-30/labs/lab-01
+    difficulty: intermediate
+    estimated_duration: 15m
+    topic: podman-secrets
+    task_kind: build
+    learning_goals:
+    - Store a database password as a secret and start PostgreSQL with the password read from the secret
+      file.
+    tags:
+    - podman
+    - podman-secrets
+  - type: reading
+    title: Give A Database Its Password As A Secret — Solution
+    path: sections/section-010/module-30/labs/lab-01/solution.md
+  - type: reading
+    title: Summary
+    path: sections/section-010/module-30/course-100-summary.md
+  - type: quiz
+    title: Secrets Knowledge Check
+    path: sections/section-010/module-30/quiz.yaml
+    question_count: 7
+    pass_score: 70
+  - type: quiz
+    title: Final Domain Quiz
+    path: sections/final-domain-quiz.yaml
+    question_count: 12
+    pass_score: 70

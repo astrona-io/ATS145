@@ -1,0 +1,241 @@
+# Knowledge check. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats145-final
+course_id: ATS145
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: domain
+  id: final
+  title: Final Domain Quiz
+questions:
+- id: ats145-final-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Write a Containerfile.
+  source_readings:
+  - sections/section-010/module-10/course-010-write-and-build.md
+  prompt: Which two instructions are enough to serve your own page from an nginx image?
+  options:
+  - id: a
+    text: CMD and ENV
+    explanation: Neither adds your page.
+  - id: b
+    text: FROM and COPY
+    explanation: Correct.
+  - id: c
+    text: RUN and EXPOSE
+    explanation: Without FROM there is no base image.
+  correct_option: b
+  explanation: FROM names the nginx base image and COPY adds the page.
+- id: ats145-final-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Build an image with podman build.
+  source_readings:
+  - sections/section-010/module-10/course-010-write-and-build.md
+  prompt: Which tool does `podman build` use underneath?
+  options:
+  - id: a
+    text: The Docker daemon
+    explanation: Podman needs no Docker.
+  - id: b
+    text: Skopeo
+    explanation: Skopeo copies and inspects images; it does not build them.
+  - id: c
+    text: Buildah
+    explanation: Correct. Both write to the same store.
+  correct_option: c
+  explanation: podman build uses the code of Buildah.
+- id: ats145-final-q03
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Build an image with podman build.
+  source_readings:
+  - sections/section-010/module-10/course-010-write-and-build.md
+  prompt: You changed index.html after building bridge:1.0. Why does a new container still serve the old page?
+  options:
+  - id: a
+    text: The image holds the page as it was during the build; build again.
+    explanation: Correct.
+  - id: b
+    text: nginx caches pages for an hour.
+    explanation: The page in the image never changed.
+  - id: c
+    text: COPY links to the file instead of copying it.
+    explanation: COPY copies the file into a layer.
+  correct_option: a
+  explanation: An image is fixed at build time.
+- id: ats145-final-q04
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Tag and push an image.
+  source_readings:
+  - sections/section-010/module-10/course-020-tag-and-push.md
+  prompt: Which name must an image have before `podman push` can send it to the registry on localhost:5000?
+  options:
+  - id: a
+    text: bridge:5000
+    explanation: 5000 would be read as a tag.
+  - id: b
+    text: localhost:5000/bridge:1.0
+    explanation: Correct. The registry is the first part of the name.
+  - id: c
+    text: localhost/bridge:1.0
+    explanation: localhost/ is not a registry address.
+  correct_option: b
+  explanation: Podman reads the target registry from the image name.
+- id: ats145-final-q05
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Tag and push an image.
+  source_readings:
+  - sections/section-010/module-10/course-020-tag-and-push.md
+  prompt: Where does rootless `podman login quay.io` save the login token?
+  options:
+  - id: a
+    text: /etc/containers/registries.conf
+    explanation: That file lists registries, not tokens.
+  - id: b
+    text: ~/.bash_history
+    explanation: The shell history is not a token store.
+  - id: c
+    text: ${XDG_RUNTIME_DIR}/containers/auth.json
+    explanation: Correct.
+  correct_option: c
+  explanation: podman logout removes the entry again.
+- id: ats145-final-q06
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Manage named volumes.
+  source_readings:
+  - sections/section-010/module-20/course-010-named-volumes.md
+  prompt: What does `podman run -v logbook:/data ...` do when the volume logbook does not exist?
+  options:
+  - id: a
+    text: Podman creates the volume and mounts it.
+    explanation: Correct.
+  - id: b
+    text: The command fails.
+    explanation: Podman creates missing named volumes.
+  - id: c
+    text: Podman bind-mounts a folder called logbook.
+    explanation: A name without a path is a volume.
+  correct_option: a
+  explanation: This is also why a typo in a volume name creates a new, empty volume.
+- id: ats145-final-q07
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Manage named volumes.
+  source_readings:
+  - sections/section-010/module-20/course-010-named-volumes.md
+  prompt: Where does a rootless volume of the user student keep its data?
+  options:
+  - id: a
+    text: Inside the container layer
+    explanation: The volume is outside every container.
+  - id: b
+    text: /home/student/.local/share/containers/storage/volumes/
+    explanation: Correct.
+  - id: c
+    text: /var/lib/containers/storage/volumes/
+    explanation: That is root's volume folder.
+  correct_option: b
+  explanation: podman volume inspect shows the Mountpoint.
+- id: ats145-final-q08
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Label bind mounts for SELinux.
+  source_readings:
+  - sections/section-010/module-20/course-020-bind-mounts-and-selinux.md
+  prompt: What is the SELinux label of a folder after a container mounted it with :Z?
+  options:
+  - id: a
+    text: container_file_t:s0 without categories
+    explanation: That is the shared label of :z.
+  - id: b
+    text: user_home_t:s0
+    explanation: That is the label before relabeling.
+  - id: c
+    text: container_file_t with the categories of that container, for example s0:c265,c718
+    explanation: Correct.
+  correct_option: c
+  explanation: :Z gives a private label that only this container can read.
+- id: ats145-final-q09
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Label bind mounts for SELinux.
+  source_readings:
+  - sections/section-010/module-20/course-020-bind-mounts-and-selinux.md
+  prompt: A container has a bind mount without :Z. How do you add the label option?
+  options:
+  - id: a
+    text: Remove the container and run it again with the new -v flag.
+    explanation: Correct. Mounts are fixed at creation.
+  - id: b
+    text: podman restart the container.
+    explanation: A restart keeps the old mounts.
+  - id: c
+    text: podman update --volume.
+    explanation: Mounts cannot be changed on an existing container.
+  correct_option: a
+  explanation: The host folder keeps your files, so nothing is lost.
+- id: ats145-final-q10
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Create and manage secrets.
+  source_readings:
+  - sections/section-010/module-30/course-010-create-and-manage-secrets.md
+  prompt: Which command removes the secret db-pass?
+  options:
+  - id: a
+    text: podman volume rm db-pass
+    explanation: Secrets are not volumes.
+  - id: b
+    text: podman secret rm db-pass
+    explanation: Correct.
+  - id: c
+    text: podman rm db-pass
+    explanation: podman rm removes containers.
+  correct_option: b
+  explanation: podman secret rm removes a secret and prints its ID.
+- id: ats145-final-q11
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Give a secret to a container.
+  source_readings:
+  - sections/section-010/module-30/course-020-use-a-secret.md
+  prompt: Why is a secret file better than `--secret name,type=env` when the program can read a file?
+  options:
+  - id: a
+    text: Files are encrypted inside the container.
+    explanation: The file holds the plain value.
+  - id: b
+    text: type=env shows the value in podman inspect.
+    explanation: podman inspect masks it.
+  - id: c
+    text: A variable is in the environment of every process in the container; a file is read only by the program that needs it.
+    explanation: Correct.
+  correct_option: c
+  explanation: Both hide the value from podman inspect, but a file keeps it out of the environment.
+- id: ats145-final-q12
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Give a secret to a container.
+  source_readings:
+  - sections/section-010/module-30/course-020-use-a-secret.md
+  prompt: You recreated a secret with a new password, but the existing PostgreSQL container still accepts the old one. Why?
+  options:
+  - id: a
+    text: The container got the value at start, and PostgreSQL sets the password only on an empty data folder.
+    explanation: Correct. Recreate the container.
+  - id: b
+    text: Secrets update only after a reboot.
+    explanation: Reboots do not change this.
+  - id: c
+    text: PostgreSQL ignores POSTGRES_PASSWORD_FILE after a minute.
+    explanation: It reads the file on first start.
+  correct_option: a
+  explanation: Remove the container and run it again so it starts with a fresh data folder.

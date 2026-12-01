@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 300" width="860" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">SELinux labels on a bind mount</title>
+  <desc id="desc">Without an option, the folder ~/site keeps the label user_home_t and the container process, which runs as container_t, is denied. With :Z, the folder gets container_file_t with the categories of one container, so only that container can read it. With :z, the folder gets container_file_t without categories, so every container can read it.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .blue { fill: #e6f0fb; stroke: #2b6cb0; }
+    .box, .ask, .ok, .drop, .blue { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .small { font-size: 12px; fill: #52606d; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <rect class="drop" x="30" y="30" width="250" height="120" rx="8"/>
+  <text x="155" y="56" text-anchor="middle" class="code strong">-v ~/site:/html</text>
+  <text x="155" y="84" text-anchor="middle" class="code small">user_home_t:s0</text>
+  <text x="155" y="112" text-anchor="middle" class="small">container_t may not read</text>
+  <text x="155" y="132" text-anchor="middle" class="small">Permission denied</text>
+  <rect class="ok" x="305" y="30" width="250" height="120" rx="8"/>
+  <text x="430" y="56" text-anchor="middle" class="code strong">-v ~/site:/html:Z</text>
+  <text x="430" y="84" text-anchor="middle" class="code small">container_file_t:s0:c265,c718</text>
+  <text x="430" y="112" text-anchor="middle" class="small">private: one container</text>
+  <text x="430" y="132" text-anchor="middle" class="small">with the same categories</text>
+  <rect class="blue" x="580" y="30" width="250" height="120" rx="8"/>
+  <text x="705" y="56" text-anchor="middle" class="code strong">-v ~/site:/html:z</text>
+  <text x="705" y="84" text-anchor="middle" class="code small">container_file_t:s0</text>
+  <text x="705" y="112" text-anchor="middle" class="small">shared: every container</text>
+  <text x="705" y="132" text-anchor="middle" class="small">may read it</text>
+  <rect class="box" x="60" y="200" width="190" height="50" rx="8"/><text x="155" y="230" text-anchor="middle" class="small">container A</text>
+  <rect class="box" x="335" y="200" width="190" height="50" rx="8"/><text x="430" y="223" text-anchor="middle" class="small">container A</text><text x="430" y="241" text-anchor="middle" class="code small">c265,c718</text>
+  <rect class="box" x="610" y="200" width="190" height="50" rx="8"/><text x="705" y="230" text-anchor="middle" class="small">containers A, B, C</text>
+  <path class="dashed" d="M155 195 V155" marker-end="url(#arrowbad)"/>
+  <path class="okline" d="M430 195 V155" marker-end="url(#arrowok)"/>
+  <path class="okline" d="M705 195 V155" marker-end="url(#arrowok)"/>
+</svg>
