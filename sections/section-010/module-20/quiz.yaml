@@ -1,0 +1,149 @@
+# Knowledge check for module 20. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats145-010-02
+course_id: ATS145
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: module
+  id: section-010/module-20
+  title: Volumes And Bind Mounts
+placement:
+  position: after
+  reading: sections/section-010/module-20/course-100-summary.md
+questions:
+- id: ats145-010-02-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Manage named volumes.
+  source_readings:
+  - sections/section-010/module-20/course-010-named-volumes.md
+  prompt: Which command lists your named volumes?
+  options:
+  - id: a
+    text: podman volume ls
+    explanation: Correct.
+  - id: b
+    text: podman images --volumes
+    explanation: This flag does not exist.
+  - id: c
+    text: podman ps -v
+    explanation: podman ps lists containers.
+  correct_option: a
+  explanation: podman volume ls lists the volumes of your store.
+- id: ats145-010-02-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Manage named volumes.
+  source_readings:
+  - sections/section-010/module-20/course-010-named-volumes.md
+  prompt: A container wrote to a named volume and was removed. What happens to the data?
+  options:
+  - id: a
+    text: It moves into the image.
+    explanation: Images do not change when a container is removed.
+  - id: b
+    text: It stays in the volume, and a new container can mount and read it.
+    explanation: Correct.
+  - id: c
+    text: It is removed with the container.
+    explanation: Only the container layer is removed.
+  correct_option: b
+  explanation: A named volume does not belong to any one container.
+- id: ats145-010-02-q03
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Manage named volumes.
+  source_readings:
+  - sections/section-010/module-20/course-010-named-volumes.md
+  prompt: '`podman volume rm logbook` fails with "volume is being used". What do you do?'
+  options:
+  - id: a
+    text: Run the command with sudo.
+    explanation: sudo works on root's store.
+  - id: b
+    text: Restart Podman.
+    explanation: There is no daemon to restart.
+  - id: c
+    text: Remove the container that uses the volume, then remove the volume.
+    explanation: Correct.
+  correct_option: c
+  explanation: A volume cannot be removed while a container, even a stopped one, uses it.
+- id: ats145-010-02-q04
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Use bind mounts.
+  source_readings:
+  - sections/section-010/module-20/course-020-bind-mounts-and-selinux.md
+  prompt: Which flag bind-mounts the host folder ~/site at /usr/share/nginx/html, read-only?
+  options:
+  - id: a
+    text: -v ~/site:/usr/share/nginx/html:ro
+    explanation: Correct.
+  - id: b
+    text: -v site:/usr/share/nginx/html:ro
+    explanation: Without a path, site is a volume name.
+  - id: c
+    text: -p ~/site:/usr/share/nginx/html
+    explanation: -p publishes ports.
+  correct_option: a
+  explanation: A source that starts with / or ~ is a host folder; ro makes the mount read-only.
+- id: ats145-010-02-q05
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Label bind mounts for SELinux.
+  source_readings:
+  - sections/section-010/module-20/course-020-bind-mounts-and-selinux.md
+  prompt: On Fedora, a container gets "Permission denied" reading a bind-mounted folder in your home directory. What is the fix?
+  options:
+  - id: a
+    text: chmod 777 the folder.
+    explanation: File modes are not the problem; the SELinux type is.
+  - id: b
+    text: Add :Z or :z to the -v flag so Podman relabels the folder.
+    explanation: Correct.
+  - id: c
+    text: Turn SELinux off with setenforce 0.
+    explanation: That removes the protection for the whole host.
+  correct_option: b
+  explanation: The folder has the type user_home_t; :Z or :z relabels it container_file_t.
+- id: ats145-010-02-q06
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Label bind mounts for SELinux.
+  source_readings:
+  - sections/section-010/module-20/course-020-bind-mounts-and-selinux.md
+  prompt: Two containers must read the same bind-mounted folder. Which option fits?
+  options:
+  - id: a
+    text: :Z
+    explanation: The private label carries the categories of one container only.
+  - id: b
+    text: :ro
+    explanation: ro makes the mount read-only but does not relabel it.
+  - id: c
+    text: :z
+    explanation: Correct. The shared label has no categories, so every container may read it.
+  correct_option: c
+  explanation: :z is shared, :Z is private to one container.
+- id: ats145-010-02-q07
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Label bind mounts for SELinux.
+  source_readings:
+  - sections/section-010/module-20/course-020-bind-mounts-and-selinux.md
+  prompt: Why must you never use :Z on /home?
+  options:
+  - id: a
+    text: Podman relabels everything below the folder, which breaks access for the host.
+    explanation: Correct.
+  - id: b
+    text: Podman refuses any folder outside your home directory.
+    explanation: Podman does relabel such folders, which is the danger.
+  - id: c
+    text: :Z works only on volumes.
+    explanation: :Z is meant for bind mounts.
+  correct_option: a
+  explanation: Relabeling a system folder changes the labels of every file below it.

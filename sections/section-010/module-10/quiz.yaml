@@ -1,0 +1,149 @@
+# Knowledge check for module 10. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats145-010-01
+course_id: ATS145
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: module
+  id: section-010/module-10
+  title: Building With A Containerfile
+placement:
+  position: after
+  reading: sections/section-010/module-10/course-100-summary.md
+questions:
+- id: ats145-010-01-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Write a Containerfile.
+  source_readings:
+  - sections/section-010/module-10/course-010-write-and-build.md
+  prompt: Which Containerfile instruction names the image a build starts from?
+  options:
+  - id: a
+    text: FROM
+    explanation: Correct. FROM names the base image.
+  - id: b
+    text: COPY
+    explanation: COPY adds files from the build context.
+  - id: c
+    text: CMD
+    explanation: CMD sets the default command of the container.
+  correct_option: a
+  explanation: Every Containerfile starts with FROM, which names the base image.
+- id: ats145-010-01-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Write a Containerfile.
+  source_readings:
+  - sections/section-010/module-10/course-010-write-and-build.md
+  prompt: What does `COPY index.html /usr/share/nginx/html/index.html` do during a build?
+  options:
+  - id: a
+    text: It downloads index.html from the internet.
+    explanation: COPY reads only the build context.
+  - id: b
+    text: It copies index.html from the build context into the image.
+    explanation: Correct.
+  - id: c
+    text: It copies the file from a running container to the host.
+    explanation: COPY works on the image being built, not on containers.
+  correct_option: b
+  explanation: COPY adds a file from the build context to the image as a new layer.
+- id: ats145-010-01-q03
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Build an image with podman build.
+  source_readings:
+  - sections/section-010/module-10/course-010-write-and-build.md
+  prompt: In `podman build -t bridge:1.0 .`, what is the `.` at the end?
+  options:
+  - id: a
+    text: The tag of the image.
+    explanation: The tag is set with -t.
+  - id: b
+    text: The name of the Containerfile.
+    explanation: -f names the file; the dot is a folder.
+  - id: c
+    text: 'The build context: the folder whose files the build may copy.'
+    explanation: Correct.
+  correct_option: c
+  explanation: The last argument is the build context, here the current folder.
+- id: ats145-010-01-q04
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Build an image with podman build.
+  source_readings:
+  - sections/section-010/module-10/course-010-write-and-build.md
+  prompt: A folder holds a Dockerfile and no Containerfile. What does `podman build -t app:1.0 .` do?
+  options:
+  - id: a
+    text: It builds the image from the Dockerfile.
+    explanation: Correct. Podman reads a Dockerfile when no Containerfile exists.
+  - id: b
+    text: It fails, because Podman only reads Containerfile.
+    explanation: Podman reads both names.
+  - id: c
+    text: It asks you to install Docker first.
+    explanation: podman build uses Buildah, not Docker.
+  correct_option: a
+  explanation: podman build reads Containerfile first and Dockerfile when no Containerfile exists.
+- id: ats145-010-01-q05
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Build an image with podman build.
+  source_readings:
+  - sections/section-010/module-10/course-010-write-and-build.md
+  prompt: You ran `podman build -t bridge:1.0 .` with no registry in the name. What full name does the image get?
+  options:
+  - id: a
+    text: localhost:5000/bridge:1.0
+    explanation: A registry name is only set when you give one.
+  - id: b
+    text: localhost/bridge:1.0
+    explanation: Correct. Podman adds localhost/ for a name without a registry.
+  - id: c
+    text: docker.io/library/bridge:1.0
+    explanation: Podman does not assume Docker Hub for a build.
+  correct_option: b
+  explanation: The build output ends with Successfully tagged localhost/bridge:1.0.
+- id: ats145-010-01-q06
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Tag and push an image.
+  source_readings:
+  - sections/section-010/module-10/course-020-tag-and-push.md
+  prompt: After `podman tag localhost/bridge:1.0 localhost:5000/bridge:1.0`, how many images are in your store for these two names?
+  options:
+  - id: a
+    text: Two images, one copy per name.
+    explanation: podman tag copies nothing.
+  - id: b
+    text: None until you push.
+    explanation: The name is added at once.
+  - id: c
+    text: One image with two names.
+    explanation: Correct. Both names show the same image ID.
+  correct_option: c
+  explanation: podman tag adds a name to an existing image.
+- id: ats145-010-01-q07
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Tag and push an image.
+  source_readings:
+  - sections/section-010/module-10/course-020-tag-and-push.md
+  prompt: '`podman push localhost:5000/bridge:1.0` fails with "server gave HTTP response to HTTPS client". What is the cause?'
+  options:
+  - id: a
+    text: The registry speaks plain HTTP and is not listed as insecure.
+    explanation: Correct. Add insecure = true in registries.conf.d or use --tls-verify=false for a test registry.
+  - id: b
+    text: You are not logged in.
+    explanation: A login error looks different.
+  - id: c
+    text: The image has no layers.
+    explanation: Every image has layers.
+  correct_option: a
+  explanation: Podman talks HTTPS by default; a plain HTTP test registry must be marked insecure.

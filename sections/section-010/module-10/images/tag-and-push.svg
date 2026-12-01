@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 260" width="860" height="260" role="img" aria-labelledby="title desc">
+  <title id="title">Tag an image, then push it</title>
+  <desc id="desc">In the store of student, podman tag adds the second name localhost:5000/bridge:1.0 to the image localhost/bridge:1.0; both names point to the same image ID. podman push then uploads the layers, the config and the manifest to the registry on localhost:5000.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .blue { fill: #e6f0fb; stroke: #2b6cb0; }
+    .box, .ask, .ok, .drop, .blue { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .small { font-size: 12px; fill: #52606d; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <rect class="frame" x="30" y="30" width="420" height="200" rx="10"/>
+  <text x="240" y="54" text-anchor="middle" class="label">store of student</text>
+  <rect class="box" x="45" y="75" width="210" height="44" rx="8"/><text x="150" y="102" text-anchor="middle" class="code small">localhost/bridge:1.0</text>
+  <rect class="ok" x="45" y="160" width="210" height="44" rx="8"/><text x="150" y="187" text-anchor="middle" class="code small">localhost:5000/bridge:1.0</text>
+  <path class="line" d="M150 119 V155" marker-end="url(#arrow)"/><text x="160" y="143" class="code small">podman tag</text>
+  <rect class="blue" x="300" y="105" width="130" height="70" rx="8"/><text x="365" y="135" text-anchor="middle">one image</text><text x="365" y="156" text-anchor="middle" class="code small">239f71ef86f7</text>
+  <path class="line" d="M255 97 L295 125" marker-end="url(#arrow)"/>
+  <path class="line" d="M255 182 L295 155" marker-end="url(#arrow)"/>
+  <path class="okline" d="M450 130 H585" marker-end="url(#arrowok)"/>
+  <text x="517" y="120" text-anchor="middle" class="code small">podman push</text>
+  <rect class="ok" x="590" y="70" width="240" height="130" rx="8"/>
+  <text x="710" y="98" text-anchor="middle" class="strong">registry localhost:5000</text>
+  <text x="710" y="126" text-anchor="middle" class="small">layers (blobs)</text>
+  <text x="710" y="148" text-anchor="middle" class="small">config</text>
+  <text x="710" y="170" text-anchor="middle" class="small">manifest: bridge:1.0</text>
+</svg>

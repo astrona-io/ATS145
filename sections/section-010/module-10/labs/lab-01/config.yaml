@@ -1,0 +1,60 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-145-lab-010-01-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  # Fedora Cloud 45 (SELinux enforcing). The bootstrap installs the pinned
+  # Podman packages from the frozen release repository. This image block is
+  # the same in every lab and playground of the course.
+  type: qemu
+  qemu:
+  - image:
+      type: url
+      source: https://dl.fedoraproject.org/pub/fedora/linux/releases/45/Cloud/x86_64/images/Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2
+      checksum: sha256:50bdc5e70f6a24f540932d15411c1c6ae9fcfa40fb990d876d83c5cc823b2ad0
+    arch: x86_64
+    cpus: 2
+    memoryMB: 4096
+    diskSizeGB: 20
+    display: false
+bootstrap:
+  init:
+  - name: seed-private-environment
+    type: file
+    source: vm/install.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: vm/verify-start.sh
+  - name: reference-result
+    type: file
+    source: vm/apply-solution.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: vm/wait-solved.sh
+validation:
+  scripts:
+  - name: image-built
+    description: The image localhost/bridge-145:1.0 is built from ~/bridge-145 and serves the page
+    type: file
+    source: vm/validate-image-built.sh
+    points: 4
+  - name: image-tagged
+    description: The image also has the name localhost:5000/bridge-145:1.0
+    type: file
+    source: vm/validate-image-tagged.sh
+    points: 3
+  - name: image-pushed
+    description: The registry on localhost:5000 stores bridge-145 with the tag 1.0
+    type: file
+    source: vm/validate-image-pushed.sh
+    points: 3
