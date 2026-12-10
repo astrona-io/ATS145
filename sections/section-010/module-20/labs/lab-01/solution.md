@@ -1,51 +1,74 @@
 ---
 title: Terminal walkthrough
 order: 10
-summary: Find the SELinux denial, then recreate bridge-145 with a private label on the bind mount and a named volume at /data.
+summary: Write a two-stage Containerfile, build the build stage with --target, build the final image and run it on port 8145.
 ---
-# Serve A Host Folder On An SELinux Host — Solution
+# Build A Two-Stage Web Image — Solution
 
-You solve this lab by recreating the container with two changed mounts. Keep `astrona submit --watch` running in a second terminal: it grades the lab again and again while you work and records nothing. Each check below turns green as you finish its task.
+You solve this lab with one Containerfile, two builds and one container. Keep `astrona submit --watch` running in a second terminal: it grades the lab again and again while you work and records nothing. Each check below turns green as you finish its task.
 
 ## Step 1: look at the starting state
 
-```sh
-curl http://localhost:8145
-podman inspect bridge-145 --format '{{range .Mounts}}{{.Type}} {{.Source}} {{.Destination}}{{"\n"}}{{end}}'
-ls -Zd ~/site-145
-```
-
-`nginx` answers `403 Forbidden`. The container bind-mounts `/home/student/site-145`, and the folder has the type `user_home_t`, which a container may not read. Every check fails at this point.
-
-## Step 2: create the volume
+Check the two base images and the status file:
 
 ```sh
-podman volume create logbook-145
+podman images
+cat ~/bridge-145/status.txt
 ```
 
-## Step 3: recreate the container (checks `bind-mount-readable`, `private-label` and `data-volume`)
+The file holds the lines `Bridge 145 online` and `Deck sensors green`. There is no Containerfile and no `bridge-145` image yet, so every check fails at this point.
 
-A mount cannot be changed on a running container, so remove it and run it again with `:Z` on the bind mount and the new volume:
+## Step 2: write the Containerfile and build the build stage (check `build-stage`)
+
+Save this as `~/bridge-145/Containerfile`:
+
+```dockerfile
+FROM docker.io/library/busybox:1.37.0 AS build
+WORKDIR /src
+COPY status.txt .
+RUN mkdir /out && sed "s|.*|<p>&</p>|" status.txt > /out/index.html
+
+FROM docker.io/library/nginx:1.30.8-alpine
+COPY --from=build /out/index.html /usr/share/nginx/html/index.html
+```
+
+Build only the first stage:
 
 ```sh
-podman rm -f bridge-145
-podman run -d --name bridge-145 -p 8145:80 \
-  -v /home/student/site-145:/usr/share/nginx/html:ro,Z \
-  -v logbook-145:/data \
-  docker.io/library/nginx:1.30.8-alpine
+cd ~/bridge-145
+podman build --target build -t bridge-145-build:2.0 .
+podman run --rm localhost/bridge-145-build:2.0 cat /out/index.html
 ```
 
-## Step 4: check the result
+The build runs the four steps of the `build` stage and ends with `Successfully tagged localhost/bridge-145-build:2.0`. The container prints `<p>Bridge 145 online</p>` and `<p>Deck sensors green</p>`. The check `build-stage` passes.
+
+## Step 3: build the final image (check `final-image`)
 
 ```sh
-curl http://localhost:8145
-ls -Zd ~/site-145
-podman inspect bridge-145 --format '{{.MountLabel}}'
+podman build -t bridge-145:2.0 .
+podman run --rm localhost/bridge-145:2.0 cat /usr/share/nginx/html/index.html
 ```
 
-`curl` prints `<h1>Logbook 145 ready</h1>`. The folder now has the type `container_file_t` with the same categories as the container's mount label. The checks `bind-mount-readable`, `private-label` and `data-volume` pass.
+The steps of the first stage say `Using cache`, the second stage copies the page, and the build ends with `Successfully tagged localhost/bridge-145:2.0`. The container prints the same two `<p>` lines. The check `final-image` passes.
 
-## Step 5: submit
+## Step 4: check that no build files are left (check `no-build-files`)
+
+```sh
+podman run --rm localhost/bridge-145:2.0 ls /src /out
+```
+
+`ls` reports `No such file or directory` for both folders, because the final stage copied only one file. The check `no-build-files` passes.
+
+## Step 5: run the web server (check `page-served`)
+
+```sh
+podman run -d --name bridge-145 -p 8145:80 localhost/bridge-145:2.0
+curl http://localhost:8145/
+```
+
+`curl` prints the two `<p>` lines. The check `page-served` passes.
+
+## Step 6: submit
 
 When `astrona submit --watch` shows every check passing, stop it and run `astrona submit`. This grades the lab for real, ends the attempt and removes the lab.
 

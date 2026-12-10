@@ -1,15 +1,16 @@
 # Summary
 
-A password passed with `-e` is visible in `podman inspect`, in your shell history and in the environment of every process in the container. A Podman secret stores the value once, in your own store.
+Each `RUN` and `COPY` step adds a layer to an image. Podman keeps the result of each step in the build cache and reuses it, printing `Using cache`, when the step is the same and every step before it came from the cache. Once one step runs again, every step after it runs again too, so steps that rarely change belong at the top and your own files at the bottom. `--no-cache` runs every step again, and `podman history` lists the layers of an image with the step that made each one.
 
-`printf 'value' | podman secret create name -` creates a secret from standard input, and `podman secret create name file` from a file; `printf` avoids a new line at the end of the value. `podman secret ls` lists secrets, `podman secret inspect` shows their details without the value, `--showsecret` adds the value, and `podman secret rm` removes a secret. A running container keeps the value it got at start.
+A `.containerignore` file at the top of the build context keeps paths out of the build, so `COPY .` copies only what the image needs. `ARG` declares a build argument with a default value, and `--build-arg` sets it for one build. Build argument values show in `podman history`, so they must never hold a password.
 
-`podman run --secret name` puts the secret into the container as the read-only file `/run/secrets/name`. The PostgreSQL image reads its password from that file when `POSTGRES_PASSWORD_FILE` points to it. `--secret name,type=env,target=VAR` puts the value into a variable instead, which `podman inspect` shows as `*******`.
+A file deleted in a later step still takes space in the layer that added it, so create and remove temporary files in one `RUN` step. `--squash` merges the new layers of a build into one and keeps the base layers. `--squash-all` merges every layer into one. A build secret, passed with `--secret` and read through `RUN --mount=type=secret`, reaches one step without being stored in the image.
 
 Key facts to remember:
 
-- `podman inspect` shows a secret's name, never its value.
-- PostgreSQL trusts connections over `127.0.0.1` inside its container; test a password on another address.
-- Prefer a secret file over a variable when the program can read one.
+- The order of the instructions decides how much of the cache a build can reuse.
+- Listing `Containerfile` in `.containerignore` keeps it out of the image but not out of the build.
+- `ARG` lasts only for the build; `ENV` stays in the image.
+- `--squash` keeps the base layers shared; `--squash-all` does not.
 
 <!-- astrona:playground:destroy -->

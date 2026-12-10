@@ -1,0 +1,167 @@
+# Knowledge check for section 030, module 20. Contract: scripts/ci/question-bank.schema.json.
+schema_version: 1
+kind: question_bank
+id: ats145-config-and-secret-drivers
+course_id: ATS145
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: module
+  id: section-030/module-20
+  title: Env Files, Config Mounts And Secret Drivers
+placement:
+  position: after
+  reading: sections/section-030/module-20/course-100-summary.md
+questions:
+- id: ats145-config-and-secret-drivers-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: "Pass settings with an env file."
+  source_readings:
+  - sections/section-030/module-20/course-010-env-files-and-configuration-mounts.md
+  prompt: "An env file holds the line # region setting. What does podman run --env-file do with it?"
+  options:
+  - id: a
+    text: "Skips it, because a line that starts with # is a comment."
+    explanation: "Correct."
+  - id: b
+    text: "Sets a variable named # region setting."
+    explanation: "Podman skips comment lines."
+  - id: c
+    text: "Stops with an error."
+    explanation: "Comment lines are allowed."
+  correct_option: a
+  explanation: "Empty lines and lines that start with # are skipped."
+- id: ats145-config-and-secret-drivers-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: "Pass settings with an env file."
+  source_readings:
+  - sections/section-030/module-20/course-010-env-files-and-configuration-mounts.md
+  prompt: "An env file holds BEACON_MODE=\"orbit\". Which value does the container get?"
+  options:
+  - id: a
+    text: "orbit"
+    explanation: "Podman does not remove the quotes."
+  - id: b
+    text: "\"orbit\", with the quote characters"
+    explanation: "Correct."
+  - id: c
+    text: "No value, the line is skipped"
+    explanation: "The line is read; only the quotes stay."
+  correct_option: b
+  explanation: "Quotes in an env file become part of the value."
+- id: ats145-config-and-secret-drivers-q03
+  type: single_choice
+  difficulty: beginner
+  learning_objective: "Pass settings with an env file."
+  source_readings:
+  - sections/section-030/module-20/course-010-env-files-and-configuration-mounts.md
+  prompt: "Why should a password never go into an env file?"
+  options:
+  - id: a
+    text: "podman inspect shows every value from the file in plain text."
+    explanation: "Correct."
+  - id: b
+    text: "Env files cannot hold special characters."
+    explanation: "They can."
+  - id: c
+    text: "Podman deletes the env file after the run."
+    explanation: "Podman leaves the file alone."
+  correct_option: a
+  explanation: "Values from --env-file are stored with the container and shown under Config.Env."
+- id: ats145-config-and-secret-drivers-q04
+  type: single_choice
+  difficulty: beginner
+  learning_objective: "Mount a configuration file read-only."
+  source_readings:
+  - sections/section-030/module-20/course-010-env-files-and-configuration-mounts.md
+  prompt: "What does Z do in -v ~/beacon/valkey.conf:/usr/local/etc/valkey/valkey.conf:ro,Z?"
+  options:
+  - id: a
+    text: "It makes the file read-only."
+    explanation: "That is ro."
+  - id: b
+    text: "It gives the file an SELinux label that only this container may use."
+    explanation: "Correct."
+  - id: c
+    text: "It compresses the file."
+    explanation: "Z has nothing to do with compression."
+  correct_option: b
+  explanation: "Without the label, SELinux stops the container from reading a file in your home folder."
+- id: ats145-config-and-secret-drivers-q05
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: "Mount a configuration file read-only."
+  source_readings:
+  - sections/section-030/module-20/course-010-env-files-and-configuration-mounts.md
+  prompt: "You edit valkey.conf on the host while beacon runs. What makes Valkey use the new settings?"
+  options:
+  - id: a
+    text: "Nothing, it sees the change at once."
+    explanation: "Valkey reads the file only when it starts."
+  - id: b
+    text: "podman restart beacon"
+    explanation: "Correct."
+  - id: c
+    text: "podman secret create --replace"
+    explanation: "That changes secrets, not configuration files."
+  correct_option: b
+  explanation: "A program reads its configuration file when it starts."
+- id: ats145-config-and-secret-drivers-q06
+  type: single_choice
+  difficulty: beginner
+  learning_objective: "Choose a secret driver."
+  source_readings:
+  - sections/section-030/module-20/course-020-secret-drivers.md
+  prompt: "Which secret driver does podman secret create use when you give no --driver?"
+  options:
+  - id: a
+    text: "file"
+    explanation: "Correct."
+  - id: b
+    text: "pass"
+    explanation: "pass must be chosen with --driver pass."
+  - id: c
+    text: "shell"
+    explanation: "shell needs --driver shell and its commands."
+  correct_option: a
+  explanation: "The file driver is the default."
+- id: ats145-config-and-secret-drivers-q07
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: "Choose a secret driver."
+  source_readings:
+  - sections/section-030/module-20/course-020-secret-drivers.md
+  prompt: "Why do the --driver-opts of the shell driver go in single quotes?"
+  options:
+  - id: a
+    text: "So the shell leaves $SECRET_ID alone and Podman fills it in."
+    explanation: "Correct."
+  - id: b
+    text: "Because Podman rejects double quotes."
+    explanation: "Podman never sees the quotes."
+  - id: c
+    text: "So the value is encrypted."
+    explanation: "Quotes do not encrypt anything."
+  correct_option: a
+  explanation: "In double quotes your shell replaces $SECRET_ID with an empty string."
+- id: ats145-config-and-secret-drivers-q08
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: "Give a secret to a container as a file or as a variable."
+  source_readings:
+  - sections/section-030/module-20/course-020-secret-drivers.md
+  prompt: "beacon got a secret with type=env,target=VALKEY_PASSWORD. You then run podman secret create --replace for that secret. What does beacon see?"
+  options:
+  - id: a
+    text: "The new value at once."
+    explanation: "A running container keeps its value."
+  - id: b
+    text: "The old value, until you recreate the container."
+    explanation: "Correct."
+  - id: c
+    text: "No value at all."
+    explanation: "The container keeps the value it got."
+  correct_option: b
+  explanation: "--replace changes the value for new containers only."

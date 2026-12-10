@@ -111,7 +111,7 @@ questions:
   difficulty: beginner
   learning_objective: Manage named volumes.
   source_readings:
-  - sections/section-010/module-20/course-010-named-volumes.md
+  - sections/section-020/module-10/course-010-named-volumes.md
   prompt: What does `podman run -v logbook:/data ...` do when the volume logbook does not exist?
   options:
   - id: a
@@ -130,7 +130,7 @@ questions:
   difficulty: intermediate
   learning_objective: Manage named volumes.
   source_readings:
-  - sections/section-010/module-20/course-010-named-volumes.md
+  - sections/section-020/module-10/course-010-named-volumes.md
   prompt: Where does a rootless volume of the user student keep its data?
   options:
   - id: a
@@ -149,7 +149,7 @@ questions:
   difficulty: intermediate
   learning_objective: Label bind mounts for SELinux.
   source_readings:
-  - sections/section-010/module-20/course-020-bind-mounts-and-selinux.md
+  - sections/section-020/module-10/course-020-bind-mounts-and-selinux.md
   prompt: What is the SELinux label of a folder after a container mounted it with :Z?
   options:
   - id: a
@@ -168,7 +168,7 @@ questions:
   difficulty: intermediate
   learning_objective: Label bind mounts for SELinux.
   source_readings:
-  - sections/section-010/module-20/course-020-bind-mounts-and-selinux.md
+  - sections/section-020/module-10/course-020-bind-mounts-and-selinux.md
   prompt: A container has a bind mount without :Z. How do you add the label option?
   options:
   - id: a
@@ -187,7 +187,7 @@ questions:
   difficulty: beginner
   learning_objective: Create and manage secrets.
   source_readings:
-  - sections/section-010/module-30/course-010-create-and-manage-secrets.md
+  - sections/section-030/module-10/course-010-create-and-manage-secrets.md
   prompt: Which command removes the secret db-pass?
   options:
   - id: a
@@ -206,7 +206,7 @@ questions:
   difficulty: intermediate
   learning_objective: Give a secret to a container.
   source_readings:
-  - sections/section-010/module-30/course-020-use-a-secret.md
+  - sections/section-030/module-10/course-020-use-a-secret.md
   prompt: Why is a secret file better than `--secret name,type=env` when the program can read a file?
   options:
   - id: a
@@ -225,7 +225,7 @@ questions:
   difficulty: intermediate
   learning_objective: Give a secret to a container.
   source_readings:
-  - sections/section-010/module-30/course-020-use-a-secret.md
+  - sections/section-030/module-10/course-020-use-a-secret.md
   prompt: You recreated a secret with a new password, but the existing PostgreSQL container still accepts the old one. Why?
   options:
   - id: a
@@ -239,3 +239,117 @@ questions:
     explanation: It reads the file on first start.
   correct_option: a
   explanation: Remove the container and run it again so it starts with a fresh data folder.
+- id: ats145-final-q13
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Keep build tools out of the final image with a multi-stage build.
+  source_readings:
+  - sections/section-010/module-20/course-010-build-in-stages.md
+  prompt: A Containerfile has a busybox stage named build that writes /out/index.html, and a last stage FROM nginx with `COPY --from=build /out/index.html /usr/share/nginx/html/index.html`. What does the final image hold from the build stage?
+  options:
+  - id: a
+    text: Every file of the build stage, because the stages are merged.
+    explanation: Stages are never merged.
+  - id: b
+    text: Only /out/index.html, copied to /usr/share/nginx/html/index.html.
+    explanation: Correct.
+  - id: c
+    text: Nothing, because only the first stage is kept.
+    explanation: The last stage becomes the image, and it copies the page.
+  correct_option: b
+  explanation: Only what COPY --from copies crosses from an earlier stage into the final image.
+- id: ats145-final-q14
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Order instructions so the build cache can reuse them.
+  source_readings:
+  - sections/section-010/module-30/course-010-layers-and-the-build-cache.md
+  prompt: A Containerfile runs a slow RUN step that installs software and then copies your page with COPY. You change only the page and build again. Which steps run again?
+  options:
+  - id: a
+    text: Only the COPY step; the RUN step comes from the cache.
+    explanation: Correct. Steps before the first changed step are reused.
+  - id: b
+    text: Both the RUN step and the COPY step.
+    explanation: That happens only when COPY comes before RUN.
+  - id: c
+    text: Every step, because the build context changed.
+    explanation: Podman compares each step on its own and reuses unchanged ones.
+  correct_option: a
+  explanation: Put steps that rarely change first and your own files last, so the cache can reuse the slow steps.
+- id: ats145-final-q15
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Build an image with Buildah commands, without a Containerfile.
+  source_readings:
+  - sections/section-010/module-40/course-020-configure-and-commit.md
+  prompt: You changed a Buildah working container and set its default command with `buildah config`. Which command saves it as an image that Podman can run?
+  options:
+  - id: a
+    text: buildah commit
+    explanation: Correct. buildah commit saves the working container as an image in the store Podman shares.
+  - id: b
+    text: buildah rm
+    explanation: buildah rm removes the working container and saves nothing.
+  - id: c
+    text: buildah config --save
+    explanation: buildah config only changes settings; it has no --save flag.
+  correct_option: a
+  explanation: buildah commit turns the working container into an image; buildah rm removes the working container afterwards.
+- id: ats145-final-q16
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Push a manifest list to a registry.
+  source_readings:
+  - sections/section-010/module-50/course-020-push-a-manifest-list.md
+  prompt: The manifest list localhost/pages:1.0 holds images for linux/amd64 and linux/arm64. Which command puts the list and both images in the registry on localhost:5000?
+  options:
+  - id: a
+    text: podman push localhost/pages:1.0 localhost:5000/pages:1.0
+    explanation: A plain push of a list name uploads only the image for your own platform.
+  - id: b
+    text: podman manifest push --all localhost/pages:1.0 localhost:5000/pages:1.0
+    explanation: Correct.
+  - id: c
+    text: podman manifest add localhost:5000/pages:1.0 localhost/pages:1.0
+    explanation: manifest add adds an image to a list; it uploads nothing.
+  correct_option: b
+  explanation: podman manifest push --all uploads every image the list points to, then the list itself.
+- id: ats145-final-q17
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Restore a named volume.
+  source_readings:
+  - sections/section-020/module-20/course-010-back-up-and-restore-volumes.md
+  prompt: You want an exact copy of the backup ~/backup/logbook.tar in a volume. What do you do?
+  options:
+  - id: a
+    text: Import the archive into the volume that still holds the old files.
+    explanation: The import never deletes files, so old files that are not in the archive stay.
+  - id: b
+    text: Create a new, empty volume with podman volume create, then run podman volume import on it.
+    explanation: Correct.
+  - id: c
+    text: Run podman volume import with a volume name that does not exist yet, so Podman creates it.
+    explanation: podman volume import fails with "no such volume"; it does not create the volume.
+  correct_option: b
+  explanation: Import adds and replaces files but never deletes, so restore into an empty volume.
+- id: ats145-final-q18
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Choose a secret driver.
+  source_readings:
+  - sections/section-030/module-20/course-020-secret-drivers.md
+  prompt: You create a secret with --driver shell and --driver-opts in double quotes, using $SECRET_ID in the store command. What goes wrong?
+  options:
+  - id: a
+    text: Your shell replaces $SECRET_ID with an empty string before Podman sees it.
+    explanation: Correct. Put the options in single quotes so Podman fills in the ID.
+  - id: b
+    text: Podman encrypts the value twice.
+    explanation: The shell driver does not encrypt anything itself.
+  - id: c
+    text: The secret falls back to the file driver.
+    explanation: Podman uses the driver you name.
+  correct_option: a
+  explanation: Podman sets SECRET_ID for each store, lookup and delete command; the shell must pass the text through unchanged.

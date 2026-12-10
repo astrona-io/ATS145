@@ -1,0 +1,62 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-145-lab-010-04-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  # Fedora 45 (SELinux enforcing) with the pinned Podman 6.1.3 packages from
+  # the frozen release repository, the learner account and every course image
+  # already in place (podman layer of astrona-io/qcow2-base-image). This image
+  # block is the same in every lab and playground of the course; only the
+  # Podman install lab and playground of ATS142 start from plain Fedora Cloud 45.
+  type: qemu
+  qemu:
+  - image:
+      type: oci
+      source: ghcr.io/astrona-io/fedora-qcow2-image:45-podman-20261209-amd64
+      checksum: "sha256:e464ba5374f305c3265c5925c3c2a75979b16eb0170a7504524faf3dbc193b00"
+    arch: x86_64
+    cpus: 2
+    memoryMB: 4096
+    diskSizeGB: 20
+    display: false
+bootstrap:
+  init:
+  - name: seed-private-environment
+    type: file
+    source: vm/install.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: vm/verify-start.sh
+  - name: reference-result
+    type: file
+    source: vm/apply-solution.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: vm/wait-solved.sh
+validation:
+  scripts:
+  - name: image-content
+    description: The image localhost/beacon-145:1.0 is built on busybox:1.37.0 and holds /beacon.txt with the text Beacon 145 online
+    type: file
+    source: vm/validate-image-content.sh
+    points: 4
+  - name: image-config
+    description: The image runs cat /beacon.txt by default, sets BEACON_MODE=orbit, carries the title label beacon-145 and exposes port 8145
+    type: file
+    source: vm/validate-image-config.sh
+    points: 4
+  - name: working-container-removed
+    description: No Buildah working container is left in the store of student
+    type: file
+    source: vm/validate-working-container-removed.sh
+    points: 2

@@ -3,36 +3,42 @@ title: Common mistakes
 order: 30
 summary: The mistakes the checks reject, with the symptom and the fix for each.
 ---
-# Give A Database Its Password As A Secret — Common Mistakes
+# Build A Lean, Versioned Web Image — Common Mistakes
 
 These are the mistakes that make a check fail, with what you see and how to fix it.
 
-## Creating the secret with echo
+## Containerfile and .containerignore end up in the image
 
-Symptom: `secret-created` fails, although `--showsecret` seems to print the right password.
+Symptom: `context-filtered` fails with "holds /usr/share/nginx/html/Containerfile".
 
-`echo` adds a new line, which becomes part of the secret. Remove the secret, create it again with `printf`, then recreate the container.
+`COPY .` copies the build files too, unless `.containerignore` lists them. Add the lines `Containerfile` and `.containerignore`, then build again.
 
-## Passing the password with -e
+## The file is called .dockerignore or sits in the wrong folder
 
-Symptom: `db-uses-secret` fails.
+Symptom: `context-filtered` fails with "Missing file ~/bridge-145/.containerignore".
 
-`-e POSTGRES_PASSWORD=...` or `--secret ...,type=env,target=POSTGRES_PASSWORD` puts the password into an environment variable. Use `--secret cargo-db-password-145` and `-e POSTGRES_PASSWORD_FILE=/run/secrets/cargo-db-password-145`.
+The check expects the name `.containerignore` in `~/bridge-145`, next to the `Containerfile`.
 
-## A wrong path in POSTGRES_PASSWORD_FILE
+## The version is written into the Containerfile
 
-Symptom: `cargo-145` exits at once, and `podman logs cargo-145` shows that the file cannot be read.
+Symptom: `version-set` fails with "does not declare the build argument VERSION".
 
-The path must be `/run/secrets/` followed by the secret name. Remove the container and run it again with the right path.
+`LABEL org.opencontainers.image.version=3.0` gives the right label, but the task asks for a build argument. Declare `ARG VERSION`, use `$VERSION` and pass `--build-arg VERSION=3.0`.
 
-## Changing the secret after the first start
+## The build argument is missing on the command line
 
-Symptom: `password-works` fails after you recreated the secret.
+Symptom: `version-set` fails with "does not have the label org.opencontainers.image.version=3.0".
 
-PostgreSQL sets the password only when its data folder is empty. Remove `cargo-145` and run it again, so it starts with a fresh data folder.
+Without `--build-arg VERSION=3.0`, the build uses the default from the `ARG` line. Build again with the flag.
 
-## Testing over 127.0.0.1
+## A build without --squash, or with --squash-all
 
-Symptom: any password seems to work.
+Symptom: `one-new-layer` fails with "adds 2 layers", or with "is not built on docker.io/library/nginx:1.30.8-alpine".
 
-Connections over `127.0.0.1` need no password in this image. Test with `-h $(hostname -i)`.
+A normal build adds one layer for `RUN` and one for `COPY`. `--squash-all` merges the base layers too, so the image no longer starts with the layers of `nginx`. Build again with `--squash`.
+
+## Building as root
+
+Symptom: every check fails, although `sudo podman images` lists the image.
+
+`sudo podman build` stores the image in root's store. Build again as `student`, without `sudo`.

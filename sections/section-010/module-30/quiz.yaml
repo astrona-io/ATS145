@@ -1,149 +1,168 @@
-# Knowledge check for module 30. Contract: scripts/ci/question-bank.schema.json.
+# Knowledge check for section 010, module 30. Contract: scripts/ci/question-bank.schema.json.
 # Keep question ids stable once published.
 schema_version: 1
 kind: question_bank
-id: ats145-010-03
+id: ats145-build-cache
 course_id: ATS145
 status: alpha
 provenance: Original practice material written for this course; not official exam questions.
 scope:
   type: module
   id: section-010/module-30
-  title: Secrets
+  title: Build Cache, .containerignore And Smaller Images
 placement:
   position: after
   reading: sections/section-010/module-30/course-100-summary.md
 questions:
-- id: ats145-010-03-q01
+- id: ats145-build-cache-q01
   type: single_choice
   difficulty: beginner
-  learning_objective: Create and manage secrets.
+  learning_objective: Explain how the build cache reuses steps.
   source_readings:
-  - sections/section-010/module-30/course-010-create-and-manage-secrets.md
-  prompt: Why is a password passed with -e a risk?
+  - sections/section-010/module-30/course-010-layers-and-the-build-cache.md
+  prompt: You build an image twice without changing any file. What does Podman print for the RUN and COPY steps of the second build?
   options:
   - id: a
-    text: Anyone who can run podman inspect on the container can read it.
-    explanation: Correct. It is also in your shell history.
+    text: Using cache, and the step does not run.
+    explanation: Correct. The steps and their input are the same, so Podman reuses the layers.
   - id: b
-    text: Podman encrypts it with a weak key.
-    explanation: Podman does not encrypt -e values at all.
+    text: A new layer ID, because every build runs every step.
+    explanation: Podman reuses steps that did not change.
   - id: c
-    text: The container cannot read variables.
-    explanation: Containers read variables fine.
+    text: An error, because the image name already exists.
+    explanation: Building again with the same name moves the name to the new result.
   correct_option: a
-  explanation: podman inspect shows every -e value in Config.Env.
-- id: ats145-010-03-q02
+  explanation: Podman reuses a step when the step is the same and every step before it came from the cache.
+- id: ats145-build-cache-q02
   type: single_choice
   difficulty: beginner
-  learning_objective: Create and manage secrets.
+  learning_objective: Order instructions so the build cache can reuse them.
   source_readings:
-  - sections/section-010/module-30/course-010-create-and-manage-secrets.md
-  prompt: Which command stores the password Orbit-Secret as the secret db-pass without a new line?
+  - sections/section-010/module-30/course-010-layers-and-the-build-cache.md
+  prompt: A Containerfile copies your often-changed page with COPY before a slow RUN step that installs software. What happens when you change the page and build again?
   options:
   - id: a
-    text: podman secret create db-pass Orbit-Secret
-    explanation: The second argument is a file path, not the value.
+    text: Only the COPY step runs again.
+    explanation: Every step after a step that runs again also runs again.
   - id: b
-    text: printf 'Orbit-Secret' | podman secret create db-pass -
-    explanation: Correct. The - reads standard input.
+    text: Both the COPY step and the slow RUN step run again.
+    explanation: Correct. Once COPY runs again, every later step runs again too.
   - id: c
-    text: echo 'Orbit-Secret' | podman secret create db-pass -
-    explanation: echo adds a new line to the value.
+    text: Neither step runs again, because the RUN line did not change.
+    explanation: The RUN step sits on top of the new COPY layer, so it cannot be reused.
   correct_option: b
-  explanation: printf writes the value without a new line, and - reads it from standard input.
-- id: ats145-010-03-q03
+  explanation: Put steps that rarely change first and your own files last.
+- id: ats145-build-cache-q03
   type: single_choice
   difficulty: beginner
-  learning_objective: Create and manage secrets.
+  learning_objective: Skip the build cache.
   source_readings:
-  - sections/section-010/module-30/course-010-create-and-manage-secrets.md
-  prompt: How do you print the value of a secret you own?
+  - sections/section-010/module-30/course-010-layers-and-the-build-cache.md
+  prompt: A RUN step downloads the newest version of a file, but the line in the Containerfile did not change. How do you make the build run it again?
   options:
   - id: a
-    text: podman secret ls
-    explanation: ls shows names, IDs and drivers only.
+    text: podman build --squash
+    explanation: --squash merges layers; it does not skip the cache.
   - id: b
-    text: podman secret inspect db-pass
-    explanation: Without --showsecret the value is not shown.
+    text: podman history
+    explanation: podman history lists layers; it does not build.
   - id: c
-    text: podman secret inspect --showsecret db-pass --format '{{.SecretData}}'
-    explanation: Correct.
+    text: podman build --no-cache
+    explanation: Correct. --no-cache runs every step again.
   correct_option: c
-  explanation: Only --showsecret adds the value.
-- id: ats145-010-03-q04
+  explanation: The cache compares the command text, not what the command does.
+- id: ats145-build-cache-q04
   type: single_choice
   difficulty: beginner
-  learning_objective: Give a secret to a container.
+  learning_objective: Keep files out of the build context with .containerignore.
   source_readings:
-  - sections/section-010/module-30/course-020-use-a-secret.md
-  prompt: Where does `podman run --secret db-pass ...` put the secret by default?
+  - sections/section-010/module-30/course-020-containerignore-and-build-arguments.md
+  prompt: Which file keeps drafts/ and *.log out of the image that COPY . builds?
   options:
   - id: a
-    text: In the read-only file /run/secrets/db-pass
-    explanation: Correct.
+    text: .containerignore at the top of the build context
+    explanation: Correct. Podman leaves out every path that matches a line.
   - id: b
-    text: In the variable DB_PASS
-    explanation: A variable needs type=env.
+    text: .gitignore at the top of the build context
+    explanation: Podman does not read .gitignore.
   - id: c
-    text: In /etc/db-pass
-    explanation: The default folder is /run/secrets/.
+    text: A file named ignore.txt passed with -f
+    explanation: -f names the Containerfile, not an ignore file.
   correct_option: a
-  explanation: The default type is a file in /run/secrets/ named after the secret.
-- id: ats145-010-03-q05
+  explanation: Podman reads .containerignore, or .dockerignore when no .containerignore exists.
+- id: ats145-build-cache-q05
   type: single_choice
-  difficulty: intermediate
-  learning_objective: Give a secret to a container.
+  difficulty: beginner
+  learning_objective: Declare and set a build argument.
   source_readings:
-  - sections/section-010/module-30/course-020-use-a-secret.md
-  prompt: How does the PostgreSQL image read its password from a secret file?
+  - sections/section-010/module-30/course-020-containerignore-and-build-arguments.md
+  prompt: The Containerfile has ARG VERSION=1.0. Which command builds the image with VERSION set to 2.0?
   options:
   - id: a
-    text: POSTGRES_PASSWORD holds the secret name.
-    explanation: That would set the password to the name.
+    text: podman build --env VERSION=2.0 -t site:2.0 .
+    explanation: --env does not set a build argument.
   - id: b
-    text: POSTGRES_PASSWORD_FILE holds the path of the file.
-    explanation: Correct.
+    text: podman build --build-arg VERSION=2.0 -t site:2.0 .
+    explanation: Correct. --build-arg sets the value for one build.
   - id: c
-    text: It reads every file in /run/secrets/ by itself.
-    explanation: It reads only the path you give.
+    text: podman build -t site:2.0 . VERSION=2.0
+    explanation: Extra words after the build context are not build arguments.
   correct_option: b
-  explanation: -e POSTGRES_PASSWORD_FILE=/run/secrets/<name> points the image to the file.
-- id: ats145-010-03-q06
+  explanation: Without --build-arg, the build uses the default from the ARG line.
+- id: ats145-build-cache-q06
   type: single_choice
-  difficulty: intermediate
-  learning_objective: Give a secret to a container.
+  difficulty: beginner
+  learning_objective: Explain why build arguments must not hold secrets.
   source_readings:
-  - sections/section-010/module-30/course-020-use-a-secret.md
-  prompt: What does `podman inspect` show for a container started with `--secret db-pass,type=env,target=DB_PASSWORD`?
+  - sections/section-010/module-30/course-020-containerignore-and-build-arguments.md
+  prompt: Why must a password never be passed with --build-arg?
   options:
   - id: a
-    text: The value in plain text.
-    explanation: Podman hides secret values.
+    text: The build fails when a build argument holds special characters.
+    explanation: Special characters do not make the build fail.
   - id: b
-    text: Nothing about the variable.
-    explanation: The variable is listed, masked.
+    text: The value stays in every running container as an environment variable.
+    explanation: That describes ENV; ARG is gone once the build ends.
   - id: c
-    text: DB_PASSWORD=******* instead of the value.
-    explanation: Correct. The value is hidden.
+    text: podman history shows the value next to the RUN steps that use it.
+    explanation: Correct. Anyone who pulls the image can read it.
   correct_option: c
-  explanation: Podman masks env secrets in inspect, but the value is still in the container environment.
-- id: ats145-010-03-q07
+  explanation: Pass passwords and tokens as build secrets with --secret instead.
+- id: ats145-build-cache-q07
   type: single_choice
-  difficulty: intermediate
-  learning_objective: Give a secret to a container.
+  difficulty: beginner
+  learning_objective: Make an image smaller with combined RUN steps and --squash.
   source_readings:
-  - sections/section-010/module-30/course-020-use-a-secret.md
-  prompt: Inside a PostgreSQL container, `psql -h 127.0.0.1` works with any password. Why?
+  - sections/section-010/module-30/course-030-smaller-images.md
+  prompt: A nginx base image has 8 layers. Your Containerfile adds one RUN and one COPY step. How many layers does podman build --squash give?
   options:
   - id: a
-    text: The image trusts connections over 127.0.0.1 and checks passwords only on other addresses.
-    explanation: Correct.
+    text: '9'
+    explanation: Correct. The base layers stay, and the new layers merge into one.
   - id: b
-    text: The secret was not mounted.
-    explanation: A missing secret would stop the start instead.
+    text: '10'
+    explanation: 10 is the count without --squash.
   - id: c
-    text: psql ignores PGPASSWORD.
-    explanation: psql reads PGPASSWORD.
+    text: '1'
+    explanation: One layer is the result of --squash-all.
   correct_option: a
-  explanation: pg_hba.conf trusts 127.0.0.1 and ::1; test the password on the container address.
+  explanation: --squash merges only the layers that the build creates.
+- id: ats145-build-cache-q08
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Pass a secret to a build with --secret.
+  source_readings:
+  - sections/section-010/module-30/course-030-smaller-images.md
+  prompt: How does a RUN step read a secret passed with podman build --secret id=token,src=token.txt?
+  options:
+  - id: a
+    text: With COPY token.txt before the RUN step
+    explanation: COPY stores the file in a layer of the image.
+  - id: b
+    text: With RUN --mount=type=secret,id=token and the file /run/secrets/token
+    explanation: Correct. The file exists only while that step runs.
+  - id: c
+    text: With ARG token and $token
+    explanation: A build argument shows in podman history.
+  correct_option: b
+  explanation: A build secret reaches one step without being stored in the image.

@@ -45,18 +45,23 @@ testing:
     source: vm/wait-solved.sh
 validation:
   scripts:
-  - name: bind-mount-readable
-    description: The container bridge-145 serves ~/site-145 on port 8145
+  - name: build-stage
+    description: The image localhost/bridge-145-build:2.0 is the busybox stage named build and holds /out/index.html
     type: file
-    source: vm/validate-bind-mount-readable.sh
-    points: 4
-  - name: private-label
-    description: ~/site-145 has the private SELinux label of bridge-145
-    type: file
-    source: vm/validate-private-label.sh
+    source: vm/validate-build-stage.sh
     points: 3
-  - name: data-volume
-    description: The volume logbook-145 is mounted at /data in bridge-145
+  - name: final-image
+    description: The image localhost/bridge-145:2.0 is built on nginx and serves the page copied with COPY --from=build
     type: file
-    source: vm/validate-data-volume.sh
+    source: vm/validate-final-image.sh
     points: 3
+  - name: no-build-files
+    description: The image localhost/bridge-145:2.0 holds neither /src nor /out from the build stage
+    type: file
+    source: vm/validate-no-build-files.sh
+    points: 2
+  - name: page-served
+    description: The container bridge-145 runs localhost/bridge-145:2.0 and serves the page on port 8145
+    type: file
+    source: vm/validate-page-served.sh
+    points: 2

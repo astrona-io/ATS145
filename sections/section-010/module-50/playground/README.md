@@ -1,0 +1,3 @@
+# Multi-Arch Builds Playground
+
+This ungraded environment is a Fedora 45 virtual machine with SELinux enforcing, an `x86_64` processor and the pinned Podman 6.1.3. The learner works as `student`, who has a systemd user session and `docker.io/library/busybox:1.37.0` preloaded in the rootless store. A root registry container answers on `localhost:5000` over plain HTTP. No emulation for other architectures is installed, so the exercises build only `FROM scratch` data images. The guide in `docs/overview.md` holds a complete exercise. The configuration has no submission or grading fields. Runtime verification is pending.

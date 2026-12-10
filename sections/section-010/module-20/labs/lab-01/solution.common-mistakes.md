@@ -3,36 +3,36 @@ title: Common mistakes
 order: 30
 summary: The mistakes the checks reject, with the symptom and the fix for each.
 ---
-# Serve A Host Folder On An SELinux Host — Common Mistakes
+# Build A Two-Stage Web Image — Common Mistakes
 
 These are the mistakes that make a check fail, with what you see and how to fix it.
 
-## Using :z
+## Building the full file with the build-stage name
 
-Symptom: `curl` shows the page, but `private-label` fails.
+Symptom: `build-stage` fails with "is not built on docker.io/library/busybox:1.37.0".
 
-`:z` gives the folder a shared label without categories. Recreate the container with `:Z`.
+`podman build -t bridge-145-build:2.0 .` without `--target build` builds the whole file, so the image is the `nginx` stage. Build again with `--target build`.
 
-## Restarting instead of recreating
+## The stages in the wrong order
 
-Symptom: every check fails and `curl` still answers `403 Forbidden`.
+Symptom: `final-image` and `no-build-files` fail with "is not built on docker.io/library/nginx:1.30.8-alpine".
 
-`podman restart bridge-145` keeps the old mounts. Remove the container and run it again with the new `-v` flags.
+The last `FROM` in the file becomes the image. Put the `busybox` stage first and the `nginx` stage last, then build both images again.
 
-## Forgetting the port
+## A different stage name
 
-Symptom: `bind-mount-readable` fails and `curl http://localhost:8145` cannot connect.
+Symptom: `build-stage` fails with "has no stage FROM docker.io/library/busybox:1.37.0 AS build", or the build stops with `no stage or image found with that name`.
 
-The new container needs `-p 8145:80` again.
+The stage must be named `build`, and `COPY --from=build` must use the same name.
 
-## A typo in the volume name
+## Copying the whole build folder
 
-Symptom: `data-volume` fails although the container has a volume at `/data`.
+Symptom: `no-build-files` fails with "still holds /out from the build stage".
 
-Podman created a new volume with the name you typed. Check `podman volume ls`, and recreate the container with `-v logbook-145:/data`.
+`COPY --from=build /out /out` copies the folder into the final image. Copy only the file, to `/usr/share/nginx/html/index.html`, and build again.
 
-## Changing SELinux
+## The wrong container port
 
-Symptom: the label check fails, or the machine no longer works as expected.
+Symptom: `page-served` fails with "must publish host port 8145 to container port 80", or `curl` gets no answer.
 
-`setenforce 0` or `chcon` on the folder is not the fix and is not allowed by the task. Use the `:Z` option, which sets the right label for you.
+`nginx` listens on port 80 inside the container. Remove the container with `podman rm -f bridge-145` and start it again with `-p 8145:80`.

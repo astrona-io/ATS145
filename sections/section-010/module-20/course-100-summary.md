@@ -1,15 +1,15 @@
 # Summary
 
-A container keeps its own files in a thin layer that is removed with the container. Data that must last goes into a mount.
+A multi-stage build splits one Containerfile into stages. Every `FROM` line starts a new stage with its own base image and its own file system, and `AS <name>` gives a stage a name. The last stage in the file becomes the image that gets the name from `-t`. Tools, source files and logs that only the build needs stay in the earlier stages, so the final image holds only its base image and the files you copy into it.
 
-A named volume is storage that Podman manages. `podman volume create`, `podman volume ls`, `podman volume inspect` and `podman volume rm` create, list, inspect and remove volumes, and `podman volume prune` removes every unused one. `-v name:/path` mounts a volume into a container and creates the volume when it does not exist. A rootless volume lives in `~/.local/share/containers/storage/volumes/`, and `podman volume rm` refuses while a container still uses it.
+`COPY --from=<stage>` copies a path from the file system of an earlier stage into the current stage. The same option also accepts an image name: when no stage has that name, Buildah reads the file from the image and pulls it first if it is missing. Use the full name of a local image, with `localhost/` and the tag.
 
-A bind mount shares a host folder: `-v ~/site:/path`. On an SELinux host, the container process (`container_t`) can only read files labelled `container_file_t`, so a folder in your home directory (`user_home_t`) is denied. `:Z` relabels the folder privately for one container, with that container's categories; `:z` relabels it for all containers, without categories. Options combine with commas, for example `:ro,Z` for a read-only, private mount.
+`podman build --target <stage>` stops the build after the named stage and gives that stage the name from `-t`. A full build leaves the finished earlier stages behind as dangling images, shown as `<none>` in `podman images`, and the images of single steps that only `podman images -a` lists. Buildah reuses them as a build cache. `podman rmi <image ID>` removes one of them, and `podman image prune` removes every dangling image.
 
 Key facts to remember:
 
-- `podman inspect` lists every mount under `Mounts`, with the type `volume` or `bind`.
-- `ls -Z` shows SELinux labels.
-- Never relabel a system folder such as `/home` or `/etc`.
+- Podman prints `[1/2]`, `[2/2]` and so on in front of the steps of each stage, and only the last stage ends with `COMMIT` and the image name.
+- Run a command that should fail, such as `ls /src`, in the final image to prove the build files did not reach it.
+- An image built with `--target` is the build stage, not your application image.
 
 <!-- astrona:playground:destroy -->

@@ -45,18 +45,18 @@ testing:
     source: vm/wait-solved.sh
 validation:
   scripts:
-  - name: secret-created
-    description: The secret cargo-db-password-145 holds the database password
+  - name: context-filtered
+    description: localhost/bridge-145:3.0 copies ~/bridge-145 with COPY . but holds no drafts/, build.log, Containerfile or .containerignore
     type: file
-    source: vm/validate-secret-created.sh
-    points: 3
-  - name: db-uses-secret
-    description: cargo-145 runs PostgreSQL with the password read from the secret file
-    type: file
-    source: vm/validate-db-uses-secret.sh
-    points: 3
-  - name: password-works
-    description: PostgreSQL in cargo-145 accepts the password and refuses a wrong one
-    type: file
-    source: vm/validate-password-works.sh
+    source: vm/validate-context-filtered.sh
     points: 4
+  - name: version-set
+    description: The Containerfile declares ARG VERSION, and the image has the label org.opencontainers.image.version=3.0 and version.txt with 3.0
+    type: file
+    source: vm/validate-version-set.sh
+    points: 3
+  - name: one-new-layer
+    description: localhost/bridge-145:3.0 adds exactly one layer to docker.io/library/nginx:1.30.8-alpine
+    type: file
+    source: vm/validate-one-new-layer.sh
+    points: 3

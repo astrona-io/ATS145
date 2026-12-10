@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 380" width="860" height="380" role="img" aria-labelledby="title desc">
+  <title id="title">One manifest list, one image per platform</title>
+  <desc id="desc">The manifest list localhost/beacon:1.0 is an OCI image index with two entries. One entry points to the image manifest for linux/amd64, the other to the image manifest for linux/arm64. Each image manifest points to its own config and to the same layer that holds index.html. An amd64 machine follows the linux/amd64 entry and an arm64 machine follows the linux/arm64 entry.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .blue { fill: #e6f0fb; stroke: #2b6cb0; }
+    .box, .ask, .ok, .blue { stroke-width: 1.5; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .small { font-size: 12px; fill: #52606d; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <rect class="ask" x="300" y="20" width="260" height="60" rx="8"/>
+  <text x="430" y="45" text-anchor="middle" class="code strong">localhost/beacon:1.0</text>
+  <text x="430" y="66" text-anchor="middle" class="small">manifest list (OCI image index)</text>
+  <rect class="blue" x="90" y="130" width="230" height="60" rx="8"/>
+  <text x="205" y="155" text-anchor="middle" class="small">image manifest</text>
+  <text x="205" y="175" text-anchor="middle" class="code">linux/amd64</text>
+  <rect class="blue" x="540" y="130" width="230" height="60" rx="8"/>
+  <text x="655" y="155" text-anchor="middle" class="small">image manifest</text>
+  <text x="655" y="175" text-anchor="middle" class="code">linux/arm64</text>
+  <path class="line" d="M360 80 L230 126" marker-end="url(#arrow)"/>
+  <path class="line" d="M500 80 L630 126" marker-end="url(#arrow)"/>
+  <rect class="box" x="40" y="240" width="160" height="50" rx="8"/>
+  <text x="120" y="261" text-anchor="middle" class="small">config</text>
+  <text x="120" y="279" text-anchor="middle" class="code small">amd64</text>
+  <rect class="box" x="660" y="240" width="160" height="50" rx="8"/>
+  <text x="740" y="261" text-anchor="middle" class="small">config</text>
+  <text x="740" y="279" text-anchor="middle" class="code small">arm64</text>
+  <rect class="ok" x="330" y="240" width="200" height="50" rx="8"/>
+  <text x="430" y="261" text-anchor="middle" class="small">layer (same for both)</text>
+  <text x="430" y="279" text-anchor="middle" class="code small">index.html</text>
+  <path class="line" d="M170 190 L130 236" marker-end="url(#arrow)"/>
+  <path class="line" d="M260 190 L370 236" marker-end="url(#arrow)"/>
+  <path class="line" d="M690 190 L730 236" marker-end="url(#arrow)"/>
+  <path class="line" d="M600 190 L490 236" marker-end="url(#arrow)"/>
+  <rect class="ok" x="20" y="320" width="170" height="44" rx="8"/>
+  <text x="105" y="347" text-anchor="middle" class="small">amd64 machine pulls</text>
+  <rect class="ok" x="670" y="320" width="170" height="44" rx="8"/>
+  <text x="755" y="347" text-anchor="middle" class="small">arm64 machine pulls</text>
+  <path class="okline" d="M50 320 C 8 270, 10 175, 86 160" marker-end="url(#arrowok)"/>
+  <path class="okline" d="M810 320 C 852 270, 850 175, 774 160" marker-end="url(#arrowok)"/>
+</svg>

@@ -1,28 +1,29 @@
-# Secrets
+# Build Cache, .containerignore And Smaller Images
 
-A database needs a password before it starts. The quick way is an environment variable on the `podman run` command line, but then the password is in your shell history, in the output of `podman inspect` and in the environment of every process in the container. Podman secrets keep the password in one place and hand it to the container only when it runs.
+A build that runs every step from scratch each time is slow, and an image full of files nobody needs is large. Podman keeps the result of each build step and reuses it when nothing changed. It also lets you choose which files reach the build and pass values into it from the command line.
 
-This module stores a password with `podman secret create`, lists and removes secrets, and gives a secret to a PostgreSQL container as a file. You also see why a secret is safer than a plain environment variable.
+This module shows how the build cache works and how the order of the instructions decides what it can reuse. Then it keeps unwanted files out of the build with a `.containerignore` file and passes a version number into the build with a build argument. Last, it makes images smaller by combining steps, squashing layers and keeping secrets out of the image.
 
 ## What you will learn
 
 After this module, you can:
 
-- create, list, inspect and remove secrets with `podman secret`;
-- explain why a password in `-e` is visible to anyone who can run `podman inspect`;
-- give a secret to a container as a file in `/run/secrets/` or as an environment variable;
-- start PostgreSQL with its password read from a secret file.
+- explain how the build cache reuses steps and order instructions so that it can;
+- skip the cache with `--no-cache` and read the layers of an image with `podman history`;
+- keep files out of the build context with `.containerignore`;
+- declare a build argument with `ARG` and set it with `--build-arg`;
+- make an image smaller with combined `RUN` steps and `--squash`, and pass a secret to a build with `--secret`.
 
 ## How the module is laid out
 
-You start with **Create And Manage Secrets**, where you store and inspect a password. **Use A Secret In A Container** then hands it to a database. A graded lab follows right after it.
+You start with **Layers And The Build Cache**, where you watch the cache at work. **.containerignore And Build Arguments** then controls what the build sees. **Smaller Images** makes the result lean. A graded lab follows right after it and puts the last two parts together.
 
 ## Before you start
 
-You should know how to run a container with `podman run`, pass an environment variable with `-e`, and run a command in a container with `podman exec`.
+You should know how to write a Containerfile with `FROM`, `RUN` and `COPY`, how to build it with `podman build -t`, and how to run the image with `podman run`. You should also know how to create a file with a text editor such as `nano`.
 
 ## Your playground
 
-Your playground is a Fedora Linux 45 virtual machine with SELinux in enforcing mode and Podman 6.1.3 installed. You are logged in as `student`, a normal user. The images `docker.io/library/postgres:18.7-alpine` and `docker.io/library/busybox:1.37.0` are already stored for `student`. Start your playground now and keep it running while you read:
+Your playground is a Fedora Linux 45 virtual machine with SELinux turned on and Podman 6.1.3 installed. You are logged in as `student`, a normal user. The images `docker.io/library/nginx:1.30.8-alpine` and `docker.io/library/busybox:1.37.0` are already stored for `student`. Start your playground now and keep it running while you read:
 
 <!-- astrona:playground -->

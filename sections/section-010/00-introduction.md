@@ -1,16 +1,18 @@
-# Building Images And Keeping Data
+# Building Images
 
-Running images that other people built gets you far, but sooner or later you need your own: your own web page, your own program, your own settings. And a container loses every file it wrote as soon as you remove it, so a database needs a place to keep its data that outlives the container. Last, many programs need a password, and that password should not sit in plain text in your commands.
+Running images that other people built gets you far, but sooner or later you need your own: your own web page, your own program, your own settings. Podman builds images for you from a Containerfile, a plain text file that lists the build steps. Underneath, `podman build` uses the code of Buildah, a separate tool from the same project that only builds images.
 
-This section covers these three needs. You write a Containerfile, build an image from it with `podman build`, tag it and push it to a registry. Then you keep data outside the container in volumes and bind mounts, and label bind mounts correctly for SELinux. Last, you store a password as a Podman secret and hand it to a database.
+This section starts with a two-line Containerfile and ends with one image for several kinds of processors. On the way, you build in stages so the final image holds only what it needs, make builds fast with the build cache, keep files out of the image with `.containerignore`, and build an image with Buildah commands alone, without any Containerfile.
 
 ## What you will learn
 
-The section moves from building an image to running it with data and a password:
+The section moves from a first build to builds you can share with any machine:
 
 - **Building With A Containerfile.** Write a small web page and a Containerfile, build the image with `podman build`, tag it and push it to a registry.
-- **Volumes And Bind Mounts.** Keep data in a named volume, share a host folder with a bind mount, and use `:z` and `:Z` so SELinux lets the container read the folder.
-- **Secrets.** Store a password with `podman secret create` and give it to a PostgreSQL database as a file, not as a plain environment variable.
+- **Multi-Stage Builds.** Do the work in one build stage and copy only the result into a small final image.
+- **Build Cache, .containerignore And Smaller Images.** Order the steps so Podman reuses its cache, keep files out of the build context, pass values into a build and make the image smaller.
+- **Buildah Without A Containerfile.** Build an image step by step with `buildah from`, `buildah run`, `buildah config` and `buildah commit`.
+- **Multi-Arch Builds.** Build one image for `amd64` and `arm64` machines, collect both in a manifest list and push it to a registry.
 
 ## How this section works
 
@@ -22,8 +24,9 @@ When a page teaches a skill you can be graded on, a lab comes right after it. A 
 
 You will be able to:
 
-- write a Containerfile with `FROM` and `COPY` and build an image from it;
+- write a Containerfile with `FROM`, `COPY` and `RUN` and build an image from it;
 - tag an image with a registry name and push it;
-- create, list and remove volumes, and mount a volume or a host folder into a container;
-- choose between `:z` and `:Z` for a bind mount on an SELinux host;
-- create, list and remove secrets, and explain why a secret is safer than an environment variable.
+- split a build into stages and copy files from one stage into the next;
+- use the build cache, a `.containerignore` file and build arguments;
+- build and configure an image with Buildah commands;
+- build an image for more than one architecture and push the manifest list.

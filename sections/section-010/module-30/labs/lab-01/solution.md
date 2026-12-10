@@ -1,59 +1,70 @@
 ---
 title: Terminal walkthrough
 order: 10
-summary: Create the secret with printf, then start PostgreSQL with --secret and POSTGRES_PASSWORD_FILE.
+summary: Write a .containerignore and a Containerfile with a build argument, then build the image once with --build-arg and --squash.
 ---
-# Give A Database Its Password As A Secret — Solution
+# Build A Lean, Versioned Web Image — Solution
 
-You solve this lab with one secret and one container. Keep `astrona submit --watch` running in a second terminal: it grades the lab again and again while you work and records nothing. Each check below turns green as you finish its task.
+You solve this lab with two small files and one `podman build` command. Keep `astrona submit --watch` running in a second terminal: it grades the lab again and again while you work and records nothing. Each check below turns green as you finish its task.
 
 ## Step 1: look at the starting state
 
-```sh
-podman secret ls
-podman ps -a
-```
-
-Both lists are empty. Every check fails at this point.
-
-## Step 2: create the secret (check `secret-created`)
-
-`printf` writes the password without a new line at the end:
+List the folder and the base image:
 
 ```sh
-printf 'Orbit-145-Secret' | podman secret create cargo-db-password-145 -
-podman secret inspect --showsecret cargo-db-password-145 --format '{{.SecretData}}'
+ls -a ~/bridge-145 ~/bridge-145/drafts
+podman images
 ```
 
-The second command prints `Orbit-145-Secret`. The check `secret-created` passes.
+The folder holds `index.html`, `build.log` and the folder `drafts` with `next.html`. There is no `Containerfile` and no image `localhost/bridge-145` yet, so every check fails.
 
-## Step 3: start PostgreSQL with the secret (checks `db-uses-secret` and `password-works`)
+## Step 2: keep files out of the build context (check `context-filtered`)
+
+Save this as `~/bridge-145/.containerignore`:
+
+```text
+drafts/
+*.log
+Containerfile
+.containerignore
+```
+
+`COPY .` copies everything that the build context sends, so these four lines keep the drafts, the log and the two build files out of the image.
+
+## Step 3: write the Containerfile with a build argument (check `version-set`)
+
+Save this as `~/bridge-145/Containerfile`:
+
+```dockerfile
+FROM docker.io/library/nginx:1.30.8-alpine
+ARG VERSION=1.0
+LABEL org.opencontainers.image.version=$VERSION
+RUN echo "$VERSION" > /usr/share/nginx/html/version.txt
+COPY . /usr/share/nginx/html/
+```
+
+`ARG VERSION=1.0` declares the build argument with the default `1.0`. The build in the next step sets it to `3.0`.
+
+## Step 4: build one squashed image (check `one-new-layer`)
+
+Build the image with the version and with `--squash`, which merges the new layers of this build into one:
 
 ```sh
-podman run -d --name cargo-145 \
-  --secret cargo-db-password-145 \
-  -e POSTGRES_PASSWORD_FILE=/run/secrets/cargo-db-password-145 \
-  docker.io/library/postgres:18.7-alpine
+cd ~/bridge-145
+podman build --squash --build-arg VERSION=3.0 -t bridge-145:3.0 .
 ```
 
-Wait a few seconds until the database is ready:
+The build ends with `Successfully tagged localhost/bridge-145:3.0`. Before that line, a squashed build prints `Copying blob` lines while Podman writes the merged layer. Then check the result:
 
 ```sh
-podman exec cargo-145 pg_isready -h 127.0.0.1 -U postgres
+podman run --rm localhost/bridge-145:3.0 ls -a /usr/share/nginx/html
+podman run --rm localhost/bridge-145:3.0 cat /usr/share/nginx/html/version.txt
+podman image inspect localhost/bridge-145:3.0 --format '{{index .Labels "org.opencontainers.image.version"}}'
+podman image inspect docker.io/library/nginx:1.30.8-alpine --format '{{len .RootFS.Layers}}'
+podman image inspect localhost/bridge-145:3.0 --format '{{len .RootFS.Layers}}'
 ```
 
-It prints `127.0.0.1:5432 - accepting connections` once PostgreSQL has started. The check `db-uses-secret` passes.
-
-## Step 4: test the password
-
-A connection over `127.0.0.1` needs no password in this image, so test on the container's own address:
-
-```sh
-podman exec cargo-145 sh -c 'PGPASSWORD=Orbit-145-Secret psql -h $(hostname -i) -U postgres -tAc "select 1"'
-podman exec cargo-145 sh -c 'PGPASSWORD=wrong psql -h $(hostname -i) -U postgres -tAc "select 1"'
-```
-
-The first command prints `1`; the second fails with `password authentication failed for user "postgres"`. The check `password-works` passes.
+The folder in the image lists only `50x.html`, `index.html` and `version.txt`. The version file and the label both say `3.0`. The image has one layer more than the base image (`9` against `8`). All three checks pass.
 
 ## Step 5: submit
 

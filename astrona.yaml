@@ -13,8 +13,9 @@ training:
   id: ATS145
   title: 'Podman Fundamentals: Building Images And Keeping Data'
   maturity: alpha
-  description: Build your own image from a Containerfile and push it, keep data in volumes and bind mounts
-    on an SELinux host, and hand passwords to containers as secrets.
+  description: Build your own images with Containerfiles, multi-stage and multi-architecture builds and
+    Buildah, keep data in volumes, back them up and use tmpfs and image mounts on an SELinux host, and
+    hand settings and passwords to containers with env files, configuration files and secrets.
 modules:
 - id: module-intro
   title: Introduction
@@ -37,7 +38,7 @@ modules:
   description: Write a Containerfile, build an image with podman build, tag it and push it to a registry.
   content:
   - type: reading
-    title: Building Images And Keeping Data
+    title: Building Images
     path: sections/section-010/00-introduction.md
   - type: reading
     title: Building With A Containerfile
@@ -84,25 +85,235 @@ modules:
     question_count: 7
     pass_score: 70
 - id: module-010-02
+  title: Multi-Stage Builds
+  description: Build an image in stages, copy only the result into the final image with COPY --from, build
+    one stage with --target and clean up stage images.
+  content:
+  - type: reading
+    title: Multi-Stage Builds
+    path: sections/section-010/module-20/course-000.md
+  - type: reading
+    title: Build In Stages
+    path: sections/section-010/module-20/course-010-build-in-stages.md
+  - type: reading
+    title: Target A Stage And Copy From Images
+    path: sections/section-010/module-20/course-020-target-and-stage-images.md
+  - type: reading
+    title: Build A Two-Stage Web Image — Task
+    path: sections/section-010/module-20/labs/lab-01/question.md
+  - type: lab
+    title: Build A Two-Stage Web Image
+    path: sections/section-010/module-20/labs/lab-01
+    difficulty: beginner
+    estimated_duration: 15m
+    topic: podman-build
+    task_kind: build
+    learning_goals:
+    - Write a two-stage Containerfile, build the build stage with --target, build the final nginx image
+      without build files and serve it on a published port.
+    tags:
+    - podman
+    - podman-build
+    resources:
+    - name: Containerfile(5)
+      url: https://github.com/containers/common/blob/main/docs/Containerfile.5.md
+    - name: podman-build(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-build.1.html
+    - name: podman-image-prune(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-image-prune.1.html
+    - name: podman-run(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-run.1.html
+  - type: reading
+    title: Build A Two-Stage Web Image — Solution
+    path: sections/section-010/module-20/labs/lab-01/solution.md
+  - type: reading
+    title: Summary
+    path: sections/section-010/module-20/course-100-summary.md
+  - type: quiz
+    title: Multi-Stage Builds Knowledge Check
+    path: sections/section-010/module-20/quiz.yaml
+    question_count: 7
+    pass_score: 70
+- id: module-010-03
+  title: Build Cache, .containerignore And Smaller Images
+  description: Reuse the build cache, keep files out of the build with .containerignore, pass build arguments
+    and make images smaller with --squash and build secrets.
+  content:
+  - type: reading
+    title: Build Cache, .containerignore And Smaller Images
+    path: sections/section-010/module-30/course-000.md
+  - type: reading
+    title: Layers And The Build Cache
+    path: sections/section-010/module-30/course-010-layers-and-the-build-cache.md
+  - type: reading
+    title: .containerignore And Build Arguments
+    path: sections/section-010/module-30/course-020-containerignore-and-build-arguments.md
+  - type: reading
+    title: Smaller Images
+    path: sections/section-010/module-30/course-030-smaller-images.md
+  - type: reading
+    title: Build A Lean, Versioned Web Image — Task
+    path: sections/section-010/module-30/labs/lab-01/question.md
+  - type: lab
+    title: Build A Lean, Versioned Web Image
+    path: sections/section-010/module-30/labs/lab-01
+    difficulty: beginner
+    estimated_duration: 15m
+    topic: podman-build
+    task_kind: build
+    learning_goals:
+    - Keep drafts and logs out of an image with .containerignore, set the version with a build argument
+      and squash the new layers into one.
+    tags:
+    - podman
+    - podman-build
+    resources:
+    - name: podman-build(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-build.1.html
+    - name: Containerfile(5)
+      url: https://github.com/containers/common/blob/main/docs/Containerfile.5.md
+    - name: containerignore(5)
+      url: https://github.com/containers/common/blob/main/docs/containerignore.5.md
+    - name: podman-history(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-history.1.html
+  - type: reading
+    title: Build A Lean, Versioned Web Image — Solution
+    path: sections/section-010/module-30/labs/lab-01/solution.md
+  - type: reading
+    title: Summary
+    path: sections/section-010/module-30/course-100-summary.md
+  - type: quiz
+    title: Build Cache, .containerignore And Smaller Images Knowledge Check
+    path: sections/section-010/module-30/quiz.yaml
+    question_count: 8
+    pass_score: 70
+- id: module-010-04
+  title: Buildah Without A Containerfile
+  description: Build an image step by step with buildah from, run, copy, config and commit, then run it
+    with Podman.
+  content:
+  - type: reading
+    title: Buildah Without A Containerfile
+    path: sections/section-010/module-40/course-000.md
+  - type: reading
+    title: Working Containers
+    path: sections/section-010/module-40/course-010-working-containers.md
+  - type: reading
+    title: Configure And Commit An Image
+    path: sections/section-010/module-40/course-020-configure-and-commit.md
+  - type: reading
+    title: Build An Image With Buildah Commands Only — Task
+    path: sections/section-010/module-40/labs/lab-01/question.md
+  - type: lab
+    title: Build An Image With Buildah Commands Only
+    path: sections/section-010/module-40/labs/lab-01
+    difficulty: beginner
+    estimated_duration: 15m
+    topic: buildah
+    task_kind: build
+    learning_goals:
+    - Build an image from busybox with buildah from, run, config and commit, without a Containerfile,
+      and remove the working container.
+    tags:
+    - podman
+    - buildah
+    resources:
+    - name: buildah-from(1)
+      url: https://github.com/containers/buildah/blob/main/docs/buildah-from.1.md
+    - name: buildah-run(1)
+      url: https://github.com/containers/buildah/blob/main/docs/buildah-run.1.md
+    - name: buildah-config(1)
+      url: https://github.com/containers/buildah/blob/main/docs/buildah-config.1.md
+    - name: buildah-commit(1)
+      url: https://github.com/containers/buildah/blob/main/docs/buildah-commit.1.md
+    - name: buildah-rm(1)
+      url: https://github.com/containers/buildah/blob/main/docs/buildah-rm.1.md
+  - type: reading
+    title: Build An Image With Buildah Commands Only — Solution
+    path: sections/section-010/module-40/labs/lab-01/solution.md
+  - type: reading
+    title: Summary
+    path: sections/section-010/module-40/course-100-summary.md
+  - type: quiz
+    title: Buildah Without A Containerfile Knowledge Check
+    path: sections/section-010/module-40/quiz.yaml
+    question_count: 6
+    pass_score: 70
+- id: module-010-05
+  title: Multi-Arch Builds
+  description: Build one image for linux/amd64 and linux/arm64 into a manifest list without emulation,
+    inspect it and push it with every image to a registry.
+  content:
+  - type: reading
+    title: Multi-Arch Builds
+    path: sections/section-010/module-50/course-000.md
+  - type: reading
+    title: Platforms And Manifest Lists
+    path: sections/section-010/module-50/course-010-platforms-and-manifest-lists.md
+  - type: reading
+    title: Push A Manifest List
+    path: sections/section-010/module-50/course-020-push-a-manifest-list.md
+  - type: reading
+    title: Build And Push A Multi-Architecture Image — Task
+    path: sections/section-010/module-50/labs/lab-01/question.md
+  - type: lab
+    title: Build And Push A Multi-Architecture Image
+    path: sections/section-010/module-50/labs/lab-01
+    difficulty: beginner
+    estimated_duration: 15m
+    topic: podman-build
+    task_kind: build
+    learning_goals:
+    - Build a FROM scratch data image for linux/amd64 and linux/arm64 into a manifest list and push the
+      list with every image to a registry.
+    tags:
+    - podman
+    - podman-build
+    resources:
+    - name: podman-build(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-build.1.html
+    - name: podman-manifest(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-manifest.1.html
+    - name: podman-manifest-push(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-manifest-push.1.html
+    - name: skopeo-inspect(1)
+      url: https://github.com/containers/skopeo/blob/main/docs/skopeo-inspect.1.md
+    - name: OCI image index specification
+      url: https://github.com/opencontainers/image-spec/blob/main/image-index.md
+  - type: reading
+    title: Build And Push A Multi-Architecture Image — Solution
+    path: sections/section-010/module-50/labs/lab-01/solution.md
+  - type: reading
+    title: Summary
+    path: sections/section-010/module-50/course-100-summary.md
+  - type: quiz
+    title: Multi-Arch Builds Knowledge Check
+    path: sections/section-010/module-50/quiz.yaml
+    question_count: 7
+    pass_score: 70
+- id: module-020-01
   title: Volumes And Bind Mounts
   description: Keep data in named volumes, share host folders with bind mounts, and label them for SELinux
     with :z and :Z.
   content:
   - type: reading
+    title: Keeping Data
+    path: sections/section-020/00-introduction.md
+  - type: reading
     title: Volumes And Bind Mounts
-    path: sections/section-010/module-20/course-000.md
+    path: sections/section-020/module-10/course-000.md
   - type: reading
     title: Named Volumes
-    path: sections/section-010/module-20/course-010-named-volumes.md
+    path: sections/section-020/module-10/course-010-named-volumes.md
   - type: reading
     title: Bind Mounts And SELinux
-    path: sections/section-010/module-20/course-020-bind-mounts-and-selinux.md
+    path: sections/section-020/module-10/course-020-bind-mounts-and-selinux.md
   - type: reading
     title: Serve A Host Folder On An SELinux Host — Task
-    path: sections/section-010/module-20/labs/lab-01/question.md
+    path: sections/section-020/module-10/labs/lab-01/question.md
   - type: lab
     title: Serve A Host Folder On An SELinux Host
-    path: sections/section-010/module-20/labs/lab-01
+    path: sections/section-020/module-10/labs/lab-01
     difficulty: intermediate
     estimated_duration: 15m
     topic: podman-volumes
@@ -119,35 +330,86 @@ modules:
       url: https://docs.podman.io/en/latest/markdown/podman-volume-create.1.html
   - type: reading
     title: Serve A Host Folder On An SELinux Host — Solution
-    path: sections/section-010/module-20/labs/lab-01/solution.md
+    path: sections/section-020/module-10/labs/lab-01/solution.md
   - type: reading
     title: Summary
-    path: sections/section-010/module-20/course-100-summary.md
+    path: sections/section-020/module-10/course-100-summary.md
   - type: quiz
     title: Volumes And Bind Mounts Knowledge Check
-    path: sections/section-010/module-20/quiz.yaml
+    path: sections/section-020/module-10/quiz.yaml
     question_count: 7
     pass_score: 70
-- id: module-010-03
+- id: module-020-02
+  title: Volume Backups, tmpfs And Image Mounts
+  description: Back up and restore named volumes with podman volume export and import, keep temporary
+    files in a tmpfs, and mount the files of an image into a container.
+  content:
+  - type: reading
+    title: Volume Backups, tmpfs And Image Mounts
+    path: sections/section-020/module-20/course-000.md
+  - type: reading
+    title: Back Up And Restore Volumes
+    path: sections/section-020/module-20/course-010-back-up-and-restore-volumes.md
+  - type: reading
+    title: tmpfs And Image Mounts
+    path: sections/section-020/module-20/course-020-tmpfs-and-image-mounts.md
+  - type: reading
+    title: Back Up A Volume And Serve Pages From An Image — Task
+    path: sections/section-020/module-20/labs/lab-01/question.md
+  - type: lab
+    title: Back Up A Volume And Serve Pages From An Image
+    path: sections/section-020/module-20/labs/lab-01
+    difficulty: beginner
+    estimated_duration: 20m
+    topic: podman-volumes
+    task_kind: build
+    learning_goals:
+    - Back up a named volume to a tar file and restore it into a new volume.
+    - Run a container with an image mount and a tmpfs mount of a fixed size.
+    tags:
+    - podman
+    - podman-volumes
+    resources:
+    - name: podman-volume-export(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-volume-export.1.html
+    - name: podman-volume-import(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-volume-import.1.html
+    - name: podman-run(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-run.1.html
+  - type: reading
+    title: Back Up A Volume And Serve Pages From An Image — Solution
+    path: sections/section-020/module-20/labs/lab-01/solution.md
+  - type: reading
+    title: Summary
+    path: sections/section-020/module-20/course-100-summary.md
+  - type: quiz
+    title: Volume Backups, tmpfs And Image Mounts Knowledge Check
+    path: sections/section-020/module-20/quiz.yaml
+    question_count: 8
+    pass_score: 70
+- id: module-030-01
   title: Secrets
   description: Store passwords as Podman secrets and hand them to containers as files instead of environment
     variables.
   content:
   - type: reading
+    title: Secrets And Configuration
+    path: sections/section-030/00-introduction.md
+  - type: reading
     title: Secrets
-    path: sections/section-010/module-30/course-000.md
+    path: sections/section-030/module-10/course-000.md
   - type: reading
     title: Create And Manage Secrets
-    path: sections/section-010/module-30/course-010-create-and-manage-secrets.md
+    path: sections/section-030/module-10/course-010-create-and-manage-secrets.md
   - type: reading
     title: Use A Secret In A Container
-    path: sections/section-010/module-30/course-020-use-a-secret.md
+    path: sections/section-030/module-10/course-020-use-a-secret.md
   - type: reading
     title: Give A Database Its Password As A Secret — Task
-    path: sections/section-010/module-30/labs/lab-01/question.md
+    path: sections/section-030/module-10/labs/lab-01/question.md
   - type: lab
     title: Give A Database Its Password As A Secret
-    path: sections/section-010/module-30/labs/lab-01
+    path: sections/section-030/module-10/labs/lab-01
     difficulty: intermediate
     estimated_duration: 15m
     topic: podman-secrets
@@ -165,17 +427,65 @@ modules:
       url: https://docs.podman.io/en/latest/markdown/podman-run.1.html
   - type: reading
     title: Give A Database Its Password As A Secret — Solution
-    path: sections/section-010/module-30/labs/lab-01/solution.md
+    path: sections/section-030/module-10/labs/lab-01/solution.md
   - type: reading
     title: Summary
-    path: sections/section-010/module-30/course-100-summary.md
+    path: sections/section-030/module-10/course-100-summary.md
   - type: quiz
     title: Secrets Knowledge Check
-    path: sections/section-010/module-30/quiz.yaml
+    path: sections/section-030/module-10/quiz.yaml
     question_count: 7
+    pass_score: 70
+- id: module-030-02
+  title: Env Files, Config Mounts And Secret Drivers
+  description: Pass settings with env files, mount a configuration file read-only and store a password
+    with the file, pass or shell secret driver.
+  content:
+  - type: reading
+    title: Env Files, Config Mounts And Secret Drivers
+    path: sections/section-030/module-20/course-000.md
+  - type: reading
+    title: Env Files And Configuration Mounts
+    path: sections/section-030/module-20/course-010-env-files-and-configuration-mounts.md
+  - type: reading
+    title: Secret Drivers
+    path: sections/section-030/module-20/course-020-secret-drivers.md
+  - type: reading
+    title: Configure A Cache With An Env File, A Configuration File And A Shell Secret — Task
+    path: sections/section-030/module-20/labs/lab-01/question.md
+  - type: lab
+    title: Configure A Cache With An Env File, A Configuration File And A Shell Secret
+    path: sections/section-030/module-20/labs/lab-01
+    difficulty: beginner
+    estimated_duration: 20m
+    topic: podman-secrets
+    task_kind: build
+    learning_goals:
+    - Start Valkey with settings from an env file, a read-only configuration file and a password from
+      a secret stored by the shell driver.
+    tags:
+    - podman
+    - podman-secrets
+    resources:
+    - name: podman-secret-create(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-secret-create.1.html
+    - name: podman-run(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-run.1.html
+    - name: podman-secret-inspect(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-secret-inspect.1.html
+  - type: reading
+    title: Configure A Cache With An Env File, A Configuration File And A Shell Secret — Solution
+    path: sections/section-030/module-20/labs/lab-01/solution.md
+  - type: reading
+    title: Summary
+    path: sections/section-030/module-20/course-100-summary.md
+  - type: quiz
+    title: Env Files, Config Mounts And Secret Drivers Knowledge Check
+    path: sections/section-030/module-20/quiz.yaml
+    question_count: 8
     pass_score: 70
   - type: quiz
     title: Final Domain Quiz
     path: sections/final-domain-quiz.yaml
-    question_count: 12
+    question_count: 18
     pass_score: 70
