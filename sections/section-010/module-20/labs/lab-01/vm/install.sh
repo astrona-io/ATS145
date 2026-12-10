@@ -244,9 +244,7 @@ ASTRONA_LAB_FILE
 write_file 0755 bootstrap/setup.sh <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env bash
 # Lab: Fedora 45 with the pinned Podman, a systemd user session for
-# student, nginx in the rootless store, the page ~/site-145/index.html and
-# the container bridge-145, which bind-mounts ~/site-145 without an SELinux
-# label option, so nginx cannot read the page.
+# student, busybox and nginx in the rootless store and ~/bridge-145/status.txt.
 set -euo pipefail
 lab="ats-145-lab-010-02-01"
 if [[ "$(cat /etc/astrona-lab 2>/dev/null)" != "$lab" ]]; then
@@ -256,16 +254,13 @@ fi
 source "$(dirname "$0")/helpers.sh"
 install_podman
 enable_linger
-preload_image "$IMAGE_NGINX"
-printf '<h1>Logbook 145 ready</h1>\n' | write_student_file site-145/index.html
-as_student podman run -d --replace --name bridge-145 -p 8145:80 \
-  -v /home/student/site-145:/usr/share/nginx/html:ro "${IMAGE_NGINX%@*}" >/dev/null
-wait_as_student 30 curl -s -o /dev/null http://localhost:8145/
+preload_image "$IMAGE_BUSYBOX" "$IMAGE_NGINX"
+printf 'Bridge 145 online\nDeck sensors green\n' | write_student_file bridge-145/status.txt
 ASTRONA_LAB_FILE
 write_file 0755 solution/apply.sh <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env bash
-# Reference solution: recreate bridge-145 with a private SELinux label on
-# the bind mount and the volume logbook-145 at /data.
+# Reference solution: write a two-stage Containerfile, build the build stage
+# and the final image, then serve the final image on port 8145.
 set -euo pipefail
 lab="ats-145-lab-010-02-01"
 if [[ "$(cat /etc/astrona-lab 2>/dev/null)" != "$lab" ]]; then
@@ -273,15 +268,21 @@ if [[ "$(cat /etc/astrona-lab 2>/dev/null)" != "$lab" ]]; then
   exit 1
 fi
 source "$(dirname "$0")/../bootstrap/helpers.sh"
-as_student podman rm -f bridge-145
-as_student podman volume create --ignore logbook-145
-as_student podman run -d --name bridge-145 -p 8145:80 \
-  -v /home/student/site-145:/usr/share/nginx/html:ro,Z \
-  -v logbook-145:/data \
-  docker.io/library/nginx:1.30.8-alpine
-wait_as_student 30 curl -fsS http://localhost:8145
+write_student_file bridge-145/Containerfile <<'CONTAINERFILE'
+FROM docker.io/library/busybox:1.37.0 AS build
+WORKDIR /src
+COPY status.txt .
+RUN mkdir /out && sed "s|.*|<p>&</p>|" status.txt > /out/index.html
+
+FROM docker.io/library/nginx:1.30.8-alpine
+COPY --from=build /out/index.html /usr/share/nginx/html/index.html
+CONTAINERFILE
+as_student podman build --target build -t bridge-145-build:2.0 /home/student/bridge-145
+as_student podman build -t bridge-145:2.0 /home/student/bridge-145
+as_student podman run -d --name bridge-145 -p 8145:80 localhost/bridge-145:2.0 >/dev/null
+wait_as_student 30 curl -fsS http://localhost:8145/
 ASTRONA_LAB_FILE
-write_file 0755 testing/check.py <<'ASTRONA_LAB_FILE'
+write_file 0644 testing/check.py <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env python3
 """Grade a Podman lab: object contracts, bounded behavior checks and live.py.
 
@@ -442,45 +443,73 @@ if __name__ == '__main__':
 ASTRONA_LAB_FILE
 write_file 0644 testing/live.py <<'ASTRONA_LAB_FILE'
 # Live checks for ats-145-lab-010-02-01. Runs inside testing/check.py.
-# bridge-145 must serve ~/site-145 through a bind mount with a private
-# SELinux label and keep its data in the volume logbook-145 at /data.
+# The learner writes a two-stage Containerfile in ~/bridge-145, builds the
+# build stage as localhost/bridge-145-build:2.0 and the final nginx image as
+# localhost/bridge-145:2.0, and runs the container bridge-145 on port 8145.
+# Every outcome first needs the image or container it grades, so the
+# untouched lab fails.
 
-MARKER = 'Logbook 145 ready'
-SITE = '/home/student/site-145'
+import re
+
+MARKER = '<p>Bridge 145 online</p>'
+BUSYBOX = 'docker.io/library/busybox:1.37.0'
+NGINX = 'docker.io/library/nginx:1.30.8-alpine'
+BUILD_IMAGE = 'localhost/bridge-145-build:2.0'
+FINAL_IMAGE = 'localhost/bridge-145:2.0'
+PAGE = '/usr/share/nginx/html/index.html'
 
 
-def bridge():
+def layers(name):
+    assert exists('image', name), f'Missing image {name}'
+    return inspect('image', name).get('RootFS', {}).get('Layers') or []
+
+
+def built_on(name, base):
+    image_layers = layers(name)
+    base_layers = layers(base)
+    return image_layers[:len(base_layers)] == base_layers
+
+
+def read_file(image, path):
+    result = podman('run', '--rm', '--pull=never', '--entrypoint', 'cat', image, path, success=False)
+    return result.stdout if result.returncode == 0 else ''
+
+
+def containerfile():
+    text = user_file('bridge-145/Containerfile')
+    return ' '.join(text.split())
+
+
+if wants('build-stage'):
+    assert exists('image', BUILD_IMAGE), f'Missing image {BUILD_IMAGE}'
+    assert re.search(r'FROM\s+\S*busybox:1\.37\.0\s+AS\s+build\b', containerfile(), re.IGNORECASE), \
+        'The Containerfile has no stage FROM docker.io/library/busybox:1.37.0 AS build'
+    assert built_on(BUILD_IMAGE, BUSYBOX), f'{BUILD_IMAGE} is not built on {BUSYBOX}; build it with --target build'
+    assert MARKER in read_file(BUILD_IMAGE, '/out/index.html'), f'/out/index.html in {BUILD_IMAGE} does not hold {MARKER}'
+
+if wants('final-image'):
+    assert exists('image', FINAL_IMAGE), f'Missing image {FINAL_IMAGE}'
+    assert re.search(r'COPY\s+--from=build\s', containerfile(), re.IGNORECASE), \
+        'The Containerfile has no COPY --from=build line'
+    assert built_on(FINAL_IMAGE, NGINX), f'{FINAL_IMAGE} is not built on {NGINX}'
+    assert MARKER in read_file(FINAL_IMAGE, PAGE), f'{PAGE} in {FINAL_IMAGE} does not hold {MARKER}'
+
+if wants('no-build-files'):
+    assert exists('image', FINAL_IMAGE), f'Missing image {FINAL_IMAGE}'
+    assert built_on(FINAL_IMAGE, NGINX), f'{FINAL_IMAGE} is not built on {NGINX}'
+    for path in ('/src', '/out'):
+        result = podman('run', '--rm', '--pull=never', '--entrypoint', 'sh', FINAL_IMAGE, '-c', f'test ! -e {path}', success=False)
+        assert result.returncode == 0, f'{FINAL_IMAGE} still holds {path} from the build stage'
+
+if wants('page-served'):
+    assert exists('container', 'bridge-145'), 'Missing container bridge-145'
     data = inspect('container', 'bridge-145')
     assert data.get('State', {}).get('Running') is True, 'Container bridge-145 must be running'
-    return data
-
-
-def mount(data, destination):
-    found = [m for m in data.get('Mounts', []) if m.get('Destination') == destination]
-    assert found, f'bridge-145 has no mount at {destination}'
-    return found[0]
-
-
-if wants('bind-mount-readable'):
-    site = mount(bridge(), '/usr/share/nginx/html')
-    assert site.get('Type') == 'bind' and site.get('Source') == SITE, 'bridge-145 does not bind-mount ~/site-145 at /usr/share/nginx/html'
-    assert MARKER in user_file('site-145/index.html'), '~/site-145/index.html no longer holds the page text'
-    page = command(['curl', '-sS', 'http://localhost:8145/'], success=False)
-    assert page.returncode == 0 and MARKER in page.stdout, 'http://localhost:8145 does not serve the page from ~/site-145'
-
-if wants('private-label'):
-    data = bridge()
-    mount(data, '/usr/share/nginx/html')
-    label = data.get('MountLabel', '')
-    assert ':c' in label, 'bridge-145 has no SELinux categories'
-    for path in (SITE, SITE + '/index.html'):
-        actual = command(['sudo', '-n', 'stat', '-c', '%C', path]).stdout.strip()
-        assert actual == label, f'{path} does not have the private SELinux label of bridge-145'
-
-if wants('data-volume'):
-    assert exists('volume', 'logbook-145'), 'Missing volume logbook-145'
-    data_mount = mount(bridge(), '/data')
-    assert data_mount.get('Type') == 'volume' and data_mount.get('Name') == 'logbook-145', 'bridge-145 does not mount the volume logbook-145 at /data'
+    assert data.get('ImageName') == FINAL_IMAGE, f'bridge-145 must run {FINAL_IMAGE}'
+    bindings = (data.get('HostConfig', {}).get('PortBindings') or {}).get('80/tcp') or []
+    assert any(str(b.get('HostPort')) == '8145' for b in bindings), 'bridge-145 must publish host port 8145 to container port 80'
+    page = command(['curl', '-fsS', '--max-time', '5', 'http://127.0.0.1:8145/'], success=False)
+    assert page.returncode == 0 and MARKER in page.stdout, f'http://localhost:8145 does not serve {MARKER}'
 ASTRONA_LAB_FILE
 write_file 0644 testing/requirements.json <<'ASTRONA_LAB_FILE'
 {
@@ -514,7 +543,7 @@ for grader in "$lab_dir"/validation/validate-*.sh; do
 done
 echo 'PASS: every outcome fails on the unfinished lab'
 ASTRONA_LAB_FILE
-write_file 0755 testing/wait-solved.sh <<'ASTRONA_LAB_FILE'
+write_file 0644 testing/wait-solved.sh <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env bash
 # Run by `astrona test` after the reference solution: wait, with a timeout,
 # until the lab settles (containers started, health checks ran, systemd units
@@ -547,21 +576,28 @@ fi
 lab_directory="$(cd "$(dirname "$0")" && pwd)"
 python3 "$lab_directory/testing/check.py" "$@"
 ASTRONA_LAB_FILE
-write_file 0755 validation/validate-bind-mount-readable.sh <<'ASTRONA_LAB_FILE'
+write_file 0755 validation/validate-build-stage.sh <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env bash
 # Grades the outcome this file is named after (validate-<outcome>.sh).
 set -euo pipefail
 outcome="$(basename "$0" .sh)"
 exec bash "$(cd "$(dirname "$0")/.." && pwd)/validate.sh" "${outcome#validate-}"
 ASTRONA_LAB_FILE
-write_file 0755 validation/validate-data-volume.sh <<'ASTRONA_LAB_FILE'
+write_file 0755 validation/validate-final-image.sh <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env bash
 # Grades the outcome this file is named after (validate-<outcome>.sh).
 set -euo pipefail
 outcome="$(basename "$0" .sh)"
 exec bash "$(cd "$(dirname "$0")/.." && pwd)/validate.sh" "${outcome#validate-}"
 ASTRONA_LAB_FILE
-write_file 0755 validation/validate-private-label.sh <<'ASTRONA_LAB_FILE'
+write_file 0755 validation/validate-no-build-files.sh <<'ASTRONA_LAB_FILE'
+#!/usr/bin/env bash
+# Grades the outcome this file is named after (validate-<outcome>.sh).
+set -euo pipefail
+outcome="$(basename "$0" .sh)"
+exec bash "$(cd "$(dirname "$0")/.." && pwd)/validate.sh" "${outcome#validate-}"
+ASTRONA_LAB_FILE
+write_file 0755 validation/validate-page-served.sh <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env bash
 # Grades the outcome this file is named after (validate-<outcome>.sh).
 set -euo pipefail

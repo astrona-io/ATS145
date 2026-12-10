@@ -1,0 +1,167 @@
+# Knowledge check for section 020, module 20. Contract: scripts/ci/question-bank.schema.json.
+schema_version: 1
+kind: question_bank
+id: ats145-volume-backup
+course_id: ATS145
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: module
+  id: section-020/module-20
+  title: Volume Backups, tmpfs And Image Mounts
+placement:
+  position: after
+  reading: sections/section-020/module-20/course-100-summary.md
+questions:
+- id: ats145-volume-backup-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Back up a named volume.
+  source_readings:
+  - sections/section-020/module-20/course-010-back-up-and-restore-volumes.md
+  prompt: Which command writes the files of the volume logbook into the file ~/backup/logbook.tar?
+  options:
+  - id: a
+    text: podman volume export logbook -o ~/backup/logbook.tar
+    explanation: Correct.
+  - id: b
+    text: podman volume inspect logbook > ~/backup/logbook.tar
+    explanation: podman volume inspect prints details about the volume, not its files.
+  - id: c
+    text: podman save logbook -o ~/backup/logbook.tar
+    explanation: podman save writes images, not volumes.
+  correct_option: a
+  explanation: podman volume export writes a tar archive of the volume, and -o names the file.
+- id: ats145-volume-backup-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Restore a named volume.
+  source_readings:
+  - sections/section-020/module-20/course-010-back-up-and-restore-volumes.md
+  prompt: podman volume import logbook-copy ~/backup/logbook.tar fails with "no such volume". What is missing?
+  options:
+  - id: a
+    text: The archive must be compressed first.
+    explanation: The import reads plain and compressed archives.
+  - id: b
+    text: The volume logbook-copy must be created with podman volume create first.
+    explanation: Correct.
+  - id: c
+    text: A container must use the volume during the import.
+    explanation: The import does not need a container.
+  correct_option: b
+  explanation: podman volume import does not create the volume it imports into.
+- id: ats145-volume-backup-q03
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Restore a named volume.
+  source_readings:
+  - sections/section-020/module-20/course-010-back-up-and-restore-volumes.md
+  prompt: A volume holds log.txt and notes.txt. You import an archive that holds only log.txt. What does the volume hold afterwards?
+  options:
+  - id: a
+    text: Only log.txt, from the archive.
+    explanation: The import never deletes files.
+  - id: b
+    text: log.txt from the archive and the old notes.txt.
+    explanation: Correct.
+  - id: c
+    text: The old log.txt and the old notes.txt, because existing files are kept.
+    explanation: The import replaces files with the same name.
+  correct_option: b
+  explanation: The import replaces files with the same name and leaves other files in place.
+- id: ats145-volume-backup-q04
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Back up a named volume.
+  source_readings:
+  - sections/section-020/module-20/course-010-back-up-and-restore-volumes.md
+  prompt: You export a volume while a database container writes to it. What is the risk?
+  options:
+  - id: a
+    text: Podman refuses to export a volume in use.
+    explanation: The export works on a volume in use.
+  - id: b
+    text: Podman stops the container during the export.
+    explanation: Podman does not pause or stop the container.
+  - id: c
+    text: The archive can hold a file in the middle of a write.
+    explanation: Correct.
+  correct_option: c
+  explanation: Stop containers whose data changes often before you export their volume.
+- id: ats145-volume-backup-q05
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Use a tmpfs mount.
+  source_readings:
+  - sections/section-020/module-20/course-020-tmpfs-and-image-mounts.md
+  prompt: A container runs with --tmpfs /cache:size=16m. What happens to the files in /cache when the container restarts?
+  options:
+  - id: a
+    text: They are gone.
+    explanation: Correct.
+  - id: b
+    text: They are kept in the store of the user.
+    explanation: A tmpfs keeps files in memory only.
+  - id: c
+    text: They are copied into a named volume called cache.
+    explanation: A tmpfs does not create a volume.
+  correct_option: a
+  explanation: A tmpfs lives in memory, which is freed when the container stops.
+- id: ats145-volume-backup-q06
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Use a tmpfs mount.
+  source_readings:
+  - sections/section-020/module-20/course-020-tmpfs-and-image-mounts.md
+  prompt: Where does podman inspect record a tmpfs mount of a container?
+  options:
+  - id: a
+    text: Under Mounts, with the type tmpfs.
+    explanation: The Mounts list of the container stays empty for a tmpfs.
+  - id: b
+    text: Under HostConfig.Tmpfs.
+    explanation: Correct.
+  - id: c
+    text: Under Config.Volumes.
+    explanation: A tmpfs is not a volume.
+  correct_option: b
+  explanation: Podman lists a tmpfs under HostConfig.Tmpfs with its options, such as size=16m.
+- id: ats145-volume-backup-q07
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Use an image mount.
+  source_readings:
+  - sections/section-020/module-20/course-020-tmpfs-and-image-mounts.md
+  prompt: Which option mounts the files of the image localhost/pages:1.0 at /usr/share/nginx/html?
+  options:
+  - id: a
+    text: -v pages:/usr/share/nginx/html
+    explanation: This creates an empty named volume called pages.
+  - id: b
+    text: --tmpfs /usr/share/nginx/html:image=pages
+    explanation: A tmpfs holds files in memory and has no image option.
+  - id: c
+    text: --mount type=image,source=localhost/pages:1.0,destination=/usr/share/nginx/html
+    explanation: Correct.
+  correct_option: c
+  explanation: --mount type=image puts the files of an image into the container.
+- id: ats145-volume-backup-q08
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Use an image mount.
+  source_readings:
+  - sections/section-020/module-20/course-020-tmpfs-and-image-mounts.md
+  prompt: A container writes into an image mount and gets "Read-only file system". Why?
+  options:
+  - id: a
+    text: An image mount is read-only unless rw=true is set.
+    explanation: Correct.
+  - id: b
+    text: SELinux blocks every write into an image.
+    explanation: The mount is read-only by default; SELinux is not the cause here.
+  - id: c
+    text: The image was built FROM scratch.
+    explanation: The base of the image does not decide whether the mount is writable.
+  correct_option: a
+  explanation: With rw=true the container may write, and the changes are lost with the container.

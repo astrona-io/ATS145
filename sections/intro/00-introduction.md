@@ -1,6 +1,6 @@
 # Introduction
 
-Welcome to Podman Fundamentals: Building Images And Keeping Data. This part of Podman Fundamentals teaches you to build your own images and keep data safe: Containerfiles, volumes and bind mounts, and secrets. Podman is a free, open source tool that runs containers on Linux, macOS and Windows. It needs no background service and no administrator rights, and that is what this course keeps coming back to.
+Welcome to Podman Fundamentals: Building Images And Keeping Data. This part of Podman Fundamentals teaches you to build your own images and keep data safe: Containerfiles, multi-stage and multi-architecture builds, Buildah, volumes and their backups, secrets and configuration files. Podman is a free, open source tool that runs containers on Linux, macOS and Windows. It needs no background service and no administrator rights, and that is what this course keeps coming back to.
 
 Before the technical part starts, take a few minutes to read the short pages of this introduction. They explain what you will learn, what you need on your computer and how the course is made.
 

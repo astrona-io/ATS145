@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Playground: Fedora 45 with the pinned Podman, a systemd user session for
-# student and nginx and busybox in the rootless store.
+# student and busybox and nginx in the rootless store.
 set -euo pipefail
 lab="ats-145-playground-010-02"
 if [[ "$(cat /etc/astrona-lab 2>/dev/null)" != "$lab" ]]; then
@@ -10,4 +10,4 @@ fi
 source "$(dirname "$0")/helpers.sh"
 install_podman
 enable_linger
-preload_image "$IMAGE_NGINX" "$IMAGE_BUSYBOX"
+preload_image "$IMAGE_BUSYBOX" "$IMAGE_NGINX"

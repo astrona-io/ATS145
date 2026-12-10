@@ -1,0 +1,149 @@
+# Knowledge check for section 010, module 50. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats145-multi-arch
+course_id: ATS145
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: module
+  id: section-010/module-50
+  title: Multi-Arch Builds
+placement:
+  position: after
+  reading: sections/section-010/module-50/course-100-summary.md
+questions:
+- id: ats145-multi-arch-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain why an image is built for one architecture.
+  source_readings:
+  - sections/section-010/module-50/course-010-platforms-and-manifest-lists.md
+  prompt: Which platform name describes a Linux machine with an x86_64 processor?
+  options:
+  - id: a
+    text: linux/arm64
+    explanation: arm64 is the architecture of aarch64 processors.
+  - id: b
+    text: linux/amd64
+    explanation: Correct. amd64 is the name for x86_64.
+  - id: c
+    text: x86_64/linux
+    explanation: A platform is written os/architecture, and the architecture name is amd64.
+  correct_option: b
+  explanation: A platform is os/architecture, and x86_64 processors use the architecture name amd64.
+- id: ats145-multi-arch-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain what a manifest list is.
+  source_readings:
+  - sections/section-010/module-50/course-010-platforms-and-manifest-lists.md
+  prompt: What does a manifest list hold?
+  options:
+  - id: a
+    text: The layers of every image, packed into one archive.
+    explanation: A manifest list holds no layers.
+  - id: b
+    text: One entry per platform, each pointing to an image manifest by digest.
+    explanation: Correct.
+  - id: c
+    text: A copy of the Containerfile for each architecture.
+    explanation: The Containerfile is not stored in a manifest list.
+  correct_option: b
+  explanation: A manifest list (an OCI image index) lists image manifests by digest, each with its platform.
+- id: ats145-multi-arch-q03
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Build images for several platforms into a manifest list.
+  source_readings:
+  - sections/section-010/module-50/course-010-platforms-and-manifest-lists.md
+  prompt: Which command builds the image for linux/amd64 and linux/arm64 and collects both in the list beacon:1.0?
+  options:
+  - id: a
+    text: podman build --platform linux/amd64,linux/arm64 --manifest beacon:1.0 .
+    explanation: Correct.
+  - id: b
+    text: podman build --platform linux/amd64,linux/arm64 -t beacon:1.0 .
+    explanation: -t names an image; --manifest names the list that collects the images.
+  - id: c
+    text: podman manifest push --all beacon:1.0 .
+    explanation: manifest push uploads a list; it does not build.
+  correct_option: a
+  explanation: --platform names the platforms to build and --manifest names the list that collects the images.
+- id: ats145-multi-arch-q04
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Build images for several platforms into a manifest list.
+  source_readings:
+  - sections/section-010/module-50/course-010-platforms-and-manifest-lists.md
+  prompt: On an amd64 machine without emulation, which Containerfile can you build for linux/arm64?
+  options:
+  - id: a
+    text: FROM scratch, then COPY index.html /index.html
+    explanation: Correct. COPY starts no program, so no emulation is needed.
+  - id: b
+    text: FROM an arm64 base image, then RUN a shell command
+    explanation: RUN starts an arm64 program, which needs emulation or an arm64 build machine.
+  - id: c
+    text: Any Containerfile, because Podman translates every instruction itself
+    explanation: Podman does not translate foreign instructions; QEMU user-mode emulation does.
+  correct_option: a
+  explanation: A RUN step for a foreign architecture needs emulation or a native build machine; COPY does not.
+- id: ats145-multi-arch-q05
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Inspect a manifest list.
+  source_readings:
+  - sections/section-010/module-50/course-010-platforms-and-manifest-lists.md
+  prompt: On an amd64 machine, you run `podman image inspect --format '{{.Architecture}}' localhost/beacon:1.0`, where beacon:1.0 is a list for amd64 and arm64. What does it print?
+  options:
+  - id: a
+    text: amd64,arm64
+    explanation: image inspect shows one image, not the whole list.
+  - id: b
+    text: arm64
+    explanation: Podman picks the entry for the machine it runs on.
+  - id: c
+    text: amd64
+    explanation: Correct. Podman resolves the list to the image for its own platform.
+  correct_option: c
+  explanation: image inspect resolves a list to the image for the platform of the machine; manifest inspect shows every entry.
+- id: ats145-multi-arch-q06
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Create, extend and remove manifest lists.
+  source_readings:
+  - sections/section-010/module-50/course-020-push-a-manifest-list.md
+  prompt: What does `podman manifest rm localhost/beacon:2.0` remove?
+  options:
+  - id: a
+    text: Only the manifest list; the images it pointed to stay in the store.
+    explanation: Correct.
+  - id: b
+    text: The list and every image it pointed to.
+    explanation: The images stay; remove them with podman rmi.
+  - id: c
+    text: The list from the registry on localhost:5000.
+    explanation: manifest rm works on your local store only.
+  correct_option: a
+  explanation: podman manifest rm removes the list from the local store and keeps the images.
+- id: ats145-multi-arch-q07
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Push a manifest list to a registry.
+  source_readings:
+  - sections/section-010/module-50/course-020-push-a-manifest-list.md
+  prompt: You want every image of the list localhost/beacon:1.0 and the list itself in the registry. Which command does it?
+  options:
+  - id: a
+    text: podman push localhost/beacon:1.0 localhost:5000/beacon:1.0
+    explanation: A plain push of a list name uploads only the image for your own platform.
+  - id: b
+    text: podman manifest push --all localhost/beacon:1.0 localhost:5000/beacon:1.0
+    explanation: Correct.
+  - id: c
+    text: podman manifest add localhost:5000/beacon:1.0 localhost/beacon:1.0
+    explanation: manifest add adds an image to a list; it uploads nothing.
+  correct_option: b
+  explanation: podman manifest push --all uploads every image of the list, then the list.

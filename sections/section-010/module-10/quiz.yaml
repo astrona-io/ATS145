@@ -1,4 +1,4 @@
-# Knowledge check for module 10. Contract: scripts/ci/question-bank.schema.json.
+# Knowledge check for section 010, module 10. Contract: scripts/ci/question-bank.schema.json.
 # Keep question ids stable once published.
 schema_version: 1
 kind: question_bank

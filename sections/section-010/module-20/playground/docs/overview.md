@@ -1,58 +1,76 @@
 ---
 learning_objectives:
-- Keep data in named volumes and share host folders with SELinux labels
+- Write a two-stage Containerfile, build one stage with --target and keep build files out of the final image
 ---
-# Playground Guide: Volumes And Bind Mounts
+# Playground Guide: Multi-Stage Builds
 
-You work in a shell on a Fedora 45 virtual machine with SELinux enforcing, logged in as `student`. The images `docker.io/library/nginx:1.30.8-alpine` and `docker.io/library/busybox:1.37.0` are in your store. Keep this shell open while you work through the pages of the module.
+You work in a shell on a Fedora 45 virtual machine, logged in as `student`. The images `docker.io/library/busybox:1.37.0` and `docker.io/library/nginx:1.30.8-alpine` are in your store. Keep this shell open while you work through the pages of the module.
 
-## Named volumes
+## Build in two stages
 
-```sh
-podman volume create logbook
-podman volume ls
-podman volume inspect logbook
-podman run --rm -v logbook:/data docker.io/library/busybox:1.37.0 sh -c 'echo entry-1 >> /data/log.txt'
-podman run --rm -v logbook:/data docker.io/library/busybox:1.37.0 cat /data/log.txt
+Save this as `~/bridge/status.txt`:
+
+```text
+Bridge online
+Sensors green
 ```
 
-Start a container that keeps the volume busy, then try to remove the volume:
+Save this as `~/bridge/Containerfile`:
 
-```sh
-podman run -d --name keeper -v logbook:/data docker.io/library/busybox:1.37.0 sleep 600
-podman volume rm logbook
-podman rm -f keeper
-podman volume rm logbook
+```dockerfile
+FROM docker.io/library/busybox:1.37.0 AS build
+WORKDIR /src
+COPY status.txt .
+RUN mkdir /out && sed "s|.*|<p>&</p>|" status.txt > /out/index.html && date > build.log
+
+FROM docker.io/library/nginx:1.30.8-alpine
+COPY --from=build /out/index.html /usr/share/nginx/html/index.html
 ```
 
-## Bind mounts and SELinux
+Build the image and look inside it:
 
 ```sh
-mkdir -p ~/site
-echo '<h1>Logbook</h1>' > ~/site/index.html
-ls -Zd ~/site
-podman run --rm -v ~/site:/usr/share/nginx/html docker.io/library/nginx:1.30.8-alpine cat /usr/share/nginx/html/index.html
-podman run --rm -v ~/site:/usr/share/nginx/html:Z docker.io/library/nginx:1.30.8-alpine cat /usr/share/nginx/html/index.html
-ls -Zd ~/site
-podman run --rm -v ~/site:/usr/share/nginx/html:z docker.io/library/nginx:1.30.8-alpine cat /usr/share/nginx/html/index.html
-ls -Zd ~/site
+cd ~/bridge
+podman build -t bridge:2.0 .
+podman run --rm localhost/bridge:2.0 cat /usr/share/nginx/html/index.html
+podman run --rm localhost/bridge:2.0 ls /src
+podman images
 ```
 
-Compare the three labels.
+The last command shows the named image and a `<none>` row for the build stage.
 
-## A web server with both mounts
+## Build one stage and reuse it
 
 ```sh
-podman run -d --name site -p 8080:80 -v ~/site:/usr/share/nginx/html:ro,Z -v logbook:/data docker.io/library/nginx:1.30.8-alpine
-curl http://localhost:8080
-echo '<h1>Logbook, edited</h1>' > ~/site/index.html
-curl http://localhost:8080
-podman inspect site --format '{{range .Mounts}}{{.Type}} {{.Source}} {{.Destination}}{{"\n"}}{{end}}'
-podman rm -f site
+podman build --target build -t bridge-build:2.0 .
+podman run --rm localhost/bridge-build:2.0 ls /src /out
+```
+
+Save this as `~/reuse/Containerfile`:
+
+```dockerfile
+FROM docker.io/library/nginx:1.30.8-alpine
+COPY --from=localhost/bridge-build:2.0 /out/index.html /usr/share/nginx/html/status.html
+```
+
+```sh
+cd ~/reuse
+podman build -t reuse:1.0 .
+podman run --rm localhost/reuse:1.0 cat /usr/share/nginx/html/status.html
+```
+
+## Try it yourself
+
+Add a third line to `~/bridge/status.txt`, build `~/bridge` again with the tag `2.1` and see which steps say `Using cache`. Then remove the images you made:
+
+```sh
+podman rmi localhost/reuse:1.0 localhost/bridge-build:2.0 localhost/bridge:2.0 localhost/bridge:2.1
+podman images
 ```
 
 ## Common pitfalls
 
 > [!WARNING]
-> - Never relabel a system folder such as `/home` or `/etc`.
-> - A typo in a volume name creates a new, empty volume.
+> - The last `FROM` in the file decides what the image is.
+> - `COPY --from` reads a path from the other stage or image, not from your folder.
+> - `podman image prune` removes every dangling image in your store, not only the ones from this build.

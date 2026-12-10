@@ -1,0 +1,130 @@
+# Knowledge check for section 010, module 40. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats145-buildah
+course_id: ATS145
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: module
+  id: section-010/module-40
+  title: Buildah Without A Containerfile
+placement:
+  position: after
+  reading: sections/section-010/module-40/course-100-summary.md
+questions:
+- id: ats145-buildah-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Create and list Buildah working containers.
+  source_readings:
+  - sections/section-010/module-40/course-010-working-containers.md
+  prompt: You run `buildah from docker.io/library/busybox:1.37.0` without `--name`. What is the working container called?
+  options:
+  - id: a
+    text: busybox
+    explanation: That is the image name. The working container gets a longer name.
+  - id: b
+    text: busybox-working-container
+    explanation: Correct. Buildah adds -working-container to the image name.
+  - id: c
+    text: A random name such as happy_turing
+    explanation: Podman picks random names for containers. Buildah names a working container after its image.
+  correct_option: b
+  explanation: Without --name, buildah from names the working container after the image, followed by -working-container.
+- id: ats145-buildah-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Create and list Buildah working containers.
+  source_readings:
+  - sections/section-010/module-40/course-010-working-containers.md
+  prompt: Which Podman command also lists the working containers that Buildah created?
+  options:
+  - id: a
+    text: podman ps --all
+    explanation: Without --external, Podman lists only the containers it manages itself.
+  - id: b
+    text: podman images
+    explanation: podman images lists images, not containers.
+  - id: c
+    text: podman ps --all --external
+    explanation: Correct. --external adds containers that another tool, such as Buildah, created in the same store.
+  correct_option: c
+  explanation: Buildah and Podman share one store, and podman ps --external shows the containers Podman does not manage.
+- id: ats145-buildah-q03
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Change the file system of a working container.
+  source_readings:
+  - sections/section-010/module-40/course-010-working-containers.md
+  prompt: Which command copies `~/beacon.conf` from your machine into the working container `busybox-working-container`?
+  options:
+  - id: a
+    text: buildah copy busybox-working-container ~/beacon.conf /etc/beacon.conf
+    explanation: Correct. buildah copy takes the container, the source and the destination.
+  - id: b
+    text: buildah run busybox-working-container -- cp ~/beacon.conf /etc/beacon.conf
+    explanation: buildah run works inside the working container, where your home folder does not exist.
+  - id: c
+    text: buildah config --copy ~/beacon.conf busybox-working-container
+    explanation: buildah config changes image settings. It has no --copy flag.
+  correct_option: a
+  explanation: buildah copy copies a file or folder from your machine into the working container, like a COPY line.
+- id: ats145-buildah-q04
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Set image settings with buildah config.
+  source_readings:
+  - sections/section-010/module-40/course-020-configure-and-commit.md
+  prompt: Which `buildah config` flag sets the folder that the command of a container starts in, like `WORKDIR`?
+  options:
+  - id: a
+    text: --entrypoint
+    explanation: --entrypoint sets the program that always runs.
+  - id: b
+    text: --workingdir
+    explanation: Correct. --workingdir sets the working directory, like WORKDIR.
+  - id: c
+    text: --port
+    explanation: --port records a port the program listens on, like EXPOSE.
+  correct_option: b
+  explanation: buildah config --workingdir sets the working directory of the image.
+- id: ats145-buildah-q05
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Commit an image and remove the working container.
+  source_readings:
+  - sections/section-010/module-40/course-020-configure-and-commit.md
+  prompt: You ran `buildah commit busybox-working-container beacon:1.0`. What is true right after it?
+  options:
+  - id: a
+    text: The image localhost/beacon:1.0 exists and the working container is still in the store.
+    explanation: Correct. buildah commit leaves the working container in place; buildah rm removes it.
+  - id: b
+    text: The image exists and Buildah removed the working container.
+    explanation: buildah commit does not remove the working container.
+  - id: c
+    text: The image exists only for Buildah; Podman needs a push before it can run it.
+    explanation: Buildah and rootless Podman share one store, so Podman can run the image at once.
+  correct_option: a
+  explanation: The commit saves an image named localhost/beacon:1.0 and keeps the working container until you run buildah rm.
+- id: ats145-buildah-q06
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Choose between a Buildah script and a Containerfile.
+  source_readings:
+  - sections/section-010/module-40/course-020-configure-and-commit.md
+  prompt: Which Buildah command builds an image from a Containerfile?
+  options:
+  - id: a
+    text: buildah commit
+    explanation: buildah commit saves a working container as an image; it does not read a Containerfile.
+  - id: b
+    text: buildah from
+    explanation: buildah from creates a working container from an image.
+  - id: c
+    text: buildah build
+    explanation: Correct. buildah build reads a Containerfile, the same as podman build.
+  correct_option: c
+  explanation: buildah build reads a Containerfile; the other commands build an image step by step without one.

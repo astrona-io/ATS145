@@ -1,0 +1,62 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-145-lab-010-05-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  # Fedora 45 (SELinux enforcing) with the pinned Podman 6.1.3 packages from
+  # the frozen release repository, the learner account and every course image
+  # already in place (podman layer of astrona-io/qcow2-base-image). This image
+  # block is the same in every lab and playground of the course; only the
+  # Podman install lab and playground of ATS142 start from plain Fedora Cloud 45.
+  type: qemu
+  qemu:
+  - image:
+      type: oci
+      source: ghcr.io/astrona-io/fedora-qcow2-image:45-podman-20261209-amd64
+      checksum: "sha256:e464ba5374f305c3265c5925c3c2a75979b16eb0170a7504524faf3dbc193b00"
+    arch: x86_64
+    cpus: 2
+    memoryMB: 4096
+    diskSizeGB: 20
+    display: false
+bootstrap:
+  init:
+  - name: seed-private-environment
+    type: file
+    source: vm/install.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: vm/verify-start.sh
+  - name: reference-result
+    type: file
+    source: vm/apply-solution.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: vm/wait-solved.sh
+validation:
+  scripts:
+  - name: pages-files
+    description: ~/pages-145 holds index.html with the page text and a Containerfile FROM scratch that copies it
+    type: file
+    source: vm/validate-pages-files.sh
+    points: 3
+  - name: manifest-list
+    description: The manifest list localhost/pages-145:1.0 holds images for linux/amd64 and linux/arm64 built from ~/pages-145
+    type: file
+    source: vm/validate-manifest-list.sh
+    points: 4
+  - name: manifest-pushed
+    description: The registry on localhost:5000 stores pages-145:1.0 as a manifest list with linux/amd64 and linux/arm64
+    type: file
+    source: vm/validate-manifest-pushed.sh
+    points: 3

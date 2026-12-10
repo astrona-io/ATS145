@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 320" width="860" height="320" role="img" aria-labelledby="title desc">
+  <title id="title">A two-stage build</title>
+  <desc id="desc">The build stage starts FROM busybox:1.37.0 AS build and holds /src/status.txt, /src/build.log and /out/index.html. COPY --from=build copies only /out/index.html into the second stage, which starts FROM nginx:1.30.8-alpine and is committed as localhost/bridge:2.0. status.txt and build.log do not reach the final image.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .blue { fill: #e6f0fb; stroke: #2b6cb0; }
+    .box, .ask, .ok, .drop, .blue { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .small { font-size: 12px; fill: #52606d; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <rect class="frame" x="30" y="30" width="300" height="250" rx="10"/>
+  <text x="180" y="54" text-anchor="middle" class="label">stage 1: build</text>
+  <rect class="box" x="50" y="70" width="260" height="40" rx="8"/><text x="180" y="95" text-anchor="middle" class="code">FROM busybox:1.37.0 AS build</text>
+  <rect class="drop" x="50" y="124" width="260" height="36" rx="8"/><text x="180" y="147" text-anchor="middle" class="code">/src/status.txt</text>
+  <rect class="drop" x="50" y="170" width="260" height="36" rx="8"/><text x="180" y="193" text-anchor="middle" class="code">/src/build.log</text>
+  <rect class="ok" x="50" y="216" width="260" height="36" rx="8"/><text x="180" y="239" text-anchor="middle" class="code">/out/index.html</text>
+  <path class="okline" d="M310 234 L520 234" marker-end="url(#arrowok)"/>
+  <text x="415" y="222" text-anchor="middle" class="code">COPY --from=build</text>
+  <path class="dashed" d="M310 165 L440 165" marker-end="url(#arrowbad)"/>
+  <text x="375" y="155" text-anchor="middle" class="small">not copied</text>
+  <rect class="frame" x="530" y="30" width="300" height="250" rx="10"/>
+  <text x="680" y="54" text-anchor="middle" class="label">stage 2: final image</text>
+  <rect class="box" x="550" y="70" width="260" height="40" rx="8"/><text x="680" y="95" text-anchor="middle" class="code">FROM nginx:1.30.8-alpine</text>
+  <rect class="ok" x="550" y="216" width="260" height="36" rx="8"/><text x="680" y="239" text-anchor="middle" class="code">/usr/share/nginx/html/index.html</text>
+  <rect class="blue" x="550" y="140" width="260" height="44" rx="8"/><text x="680" y="167" text-anchor="middle" class="code strong">localhost/bridge:2.0</text>
+  <text x="430" y="305" text-anchor="middle" class="small">Only the last stage is committed with the name from -t.</text>
+</svg>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 270" width="860" height="270" role="img" aria-labelledby="title desc">
+  <title id="title">The env file and the configuration file reach the container beacon</title>
+  <desc id="desc">In the home folder of student, beacon.env goes into the container beacon with --env-file and becomes the variables BEACON_MODE and BEACON_REGION, which podman inspect shows in plain text. valkey.conf is mounted with -v and the options ro,Z as the read-only file /usr/local/etc/valkey/valkey.conf, which valkey-server reads when it starts.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .blue { fill: #e6f0fb; stroke: #2b6cb0; }
+    .box, .ask, .ok, .blue { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .small { font-size: 12px; fill: #52606d; }
+    .strong { font-weight: 600; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+  </style>
+  <defs>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <rect class="frame" x="30" y="30" width="260" height="210" rx="10"/>
+  <text x="160" y="54" text-anchor="middle" class="label">home folder of student</text>
+  <rect class="ask" x="55" y="75" width="210" height="60" rx="8"/>
+  <text x="160" y="100" text-anchor="middle" class="code">beacon.env</text>
+  <text x="160" y="120" text-anchor="middle" class="small">plain settings</text>
+  <rect class="ask" x="55" y="160" width="210" height="60" rx="8"/>
+  <text x="160" y="185" text-anchor="middle" class="code">valkey.conf</text>
+  <text x="160" y="205" text-anchor="middle" class="small">configuration file</text>
+  <path class="okline" d="M265 105 H435" marker-end="url(#arrowok)"/>
+  <text x="350" y="95" text-anchor="middle" class="code small">--env-file</text>
+  <path class="okline" d="M265 190 H435" marker-end="url(#arrowok)"/>
+  <text x="350" y="180" text-anchor="middle" class="code small">-v ...:ro,Z</text>
+  <rect class="frame" x="440" y="30" width="390" height="210" rx="10"/>
+  <text x="635" y="54" text-anchor="middle" class="label">container beacon</text>
+  <rect class="blue" x="460" y="75" width="350" height="60" rx="8"/>
+  <text x="635" y="100" text-anchor="middle" class="code small">BEACON_MODE=orbit  BEACON_REGION=north</text>
+  <text x="635" y="120" text-anchor="middle" class="small">visible in podman inspect</text>
+  <rect class="ok" x="460" y="160" width="350" height="60" rx="8"/>
+  <text x="635" y="185" text-anchor="middle" class="code small">/usr/local/etc/valkey/valkey.conf</text>
+  <text x="635" y="205" text-anchor="middle" class="small">read-only, read by valkey-server at start</text>
+</svg>

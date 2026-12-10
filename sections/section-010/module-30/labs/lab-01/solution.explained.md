@@ -1,28 +1,26 @@
 ---
 title: Why it works
 order: 20
-summary: How the secret reaches PostgreSQL as a file, why the password is tested off 127.0.0.1 and what the checks look at.
+summary: How the build context, the build argument and the squashed layer fit together, and what each check looks at.
 ---
-# Give A Database Its Password As A Secret — Why It Works
+# Build A Lean, Versioned Web Image — Why It Works
 
-This page explains the path of the password and how the grader tests it.
+This page explains what each file and flag does and how the grader sees the result.
 
-## From the store to the file
+## The build context and .containerignore
 
-`podman secret create cargo-db-password-145 -` reads the value from standard input and stores it in the store of `student`. `printf` sends the password without a new line; `echo` would add one, and the secret would no longer hold exactly the password.
+`podman build` reads the folder you name at the end of the command, here `.`, as the build context. Before the build starts, Podman reads `.containerignore` in that folder and leaves out every path that matches a line. `drafts/` matches the folder, `*.log` matches `build.log`, and the last two lines match the build files themselves. Podman still reads the `Containerfile` to run the build, but `COPY .` no longer copies it into the image.
 
-`--secret cargo-db-password-145` puts the value into the container as the read-only file `/run/secrets/cargo-db-password-145`. The variable `POSTGRES_PASSWORD_FILE` holds only that path. On its first start, the PostgreSQL image reads the file and sets the password of the user `postgres`.
+## The build argument
 
-## Why nothing shows the password
+`ARG VERSION=1.0` declares a variable that exists only during the build. `--build-arg VERSION=3.0` replaces the default. `LABEL` writes the value into the image configuration, where `podman image inspect` shows it, and the `RUN` step writes it into a file. A build argument is not a secret: `podman history` shows the value next to every `RUN` step that runs after the `ARG` line.
 
-The password never appears on your command line, so it is not in your shell history. `podman inspect cargo-145` lists the secret under `Config.Secrets` by name and ID, and the environment holds only the path. `type=env` would put the password into a variable, which the task does not allow.
+## The squashed layer
 
-## Why the test avoids 127.0.0.1
-
-The PostgreSQL image trusts every connection over `127.0.0.1` and `::1` inside the container and asks for no password there. Any other address uses `scram-sha-256` password checks. `hostname -i` prints the container's own network address, so the test connection goes through the password check.
+Without `--squash`, the `RUN` step and the `COPY` step each add one layer, so the image has two layers more than `nginx`. `--squash` merges all the layers that this build creates into one and keeps the layers of the base image as they are. `--squash-all` would merge the base layers too, and the image would no longer share any layer with `nginx`.
 
 ## How the checks look
 
-- `secret-created` reads the secret with `--showsecret` and compares the value with `Orbit-145-Secret`.
-- `db-uses-secret` checks that `cargo-145` runs from the pinned image, gets the secret, has `POSTGRES_PASSWORD_FILE` pointing to the file, and that no variable holds the password.
-- `password-works` logs in on the container's network address with the right password, and makes sure a wrong one is refused.
+- `context-filtered` reads `.containerignore` and the `Containerfile`, checks for a `COPY .` line, lists `/usr/share/nginx/html` inside the image and reads `index.html`.
+- `version-set` looks for `ARG VERSION` in the `Containerfile`, reads the label with `podman image inspect` and reads `version.txt` inside the image.
+- `one-new-layer` compares the layer list of the image with the layer list of `nginx`: the image must start with every base layer and add exactly one.

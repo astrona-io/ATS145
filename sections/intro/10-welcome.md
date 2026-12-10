@@ -15,8 +15,13 @@ Podman Fundamentals is an Astrona course, not a certification exam. It gives you
 When you finish this part of the course, Building Images And Keeping Data, you will be able to:
 
 - Write a Containerfile, build an image with `podman build`, tag it and push it to a registry.
+- Split a build into stages, use the build cache, `.containerignore` and build arguments, and keep images small.
+- Build an image with Buildah commands, without a Containerfile.
+- Build one image for more than one processor architecture and push it as a manifest list.
 - Keep data in volumes and bind mounts, and label bind mounts for SELinux with `:z` and `:Z`.
+- Back up and restore a volume, and use `tmpfs` and image mounts.
 - Give a container a password as a Podman secret instead of an environment variable in plain text.
+- Pass settings with an environment file and a read-only configuration file, and choose a secret driver.
 
 The modules of the course follow these goals, in the same order.
 
@@ -30,7 +35,7 @@ A few words come back on almost every page. The course uses the real Podman term
 - **Rootless:** running containers as a normal user, without administrator (root) rights.
 - **Daemon:** a program that runs all the time in the background and does work for other programs. Docker uses one; Podman does not.
 
-Each module defines the other terms it needs, such as volume, pod or Quadlet, when they first appear. The most important words in this part are container, image, volume, bind mount and secret.
+Each module defines the other terms it needs, such as volume, pod or Quadlet, when they first appear. The most important words in this part are container, image, build stage, manifest list, volume, bind mount and secret.
 
 ## The example application
 
